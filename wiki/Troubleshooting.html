@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Troubleshooting · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html" aria-current="page">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h1>
+<p><strong>Android won't install the APK.</strong> Allow your browser or file manager to install apps when Android asks. If it says the
+app conflicts with another, you have a build signed with a different key, such as one you built yourself. Export your
+saves, uninstall it, and install again.</p>
+<p><strong>I had Deadstack and my run isn't in Deathstack.</strong> They are separate apps. Open the old one, go to <strong>Saves</strong>, tap <strong>Export
+everything</strong>, then import that file in Deathstack.</p>
+<p><strong>The update check doesn't find anything.</strong> It asks GitHub, at most once every six hours when the game opens. <strong>Check now</strong>
+under <strong>SET</strong> asks right away. You can always download the newest version from the
+<a href="https://lionblaze55.github.io/deathstack/download.html">download page</a>.</p>
+<p><strong>No music.</strong> Music starts after your first tap, because browsers don't allow it sooner. Check <strong>SET</strong>, and the phone's
+media volume.</p>
+<p><strong>My save disappeared in the browser.</strong> Browsers delete a site's data when you clear it, and private windows never keep it.
+Use <strong>Export everything</strong> now and then if a run matters to you.</p>
+<p><strong>An import is refused.</strong> The message says why. The game checks files strictly, so an edited or cut-off file usually
+fails.</p>
+<p><strong>It's too hard.</strong> Start with Street Level and Quiet streets, sneak past robots with dim eyes, and use DISABLE on anything
+alone. Parts taken from a disabled robot are far better than what a wreck drops.</p>
+<p><strong>Something else.</strong> <a href="https://github.com/lionblaze55/deathstack/issues">Open an issue on GitHub</a>. An exported save helps a
+lot.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Troubleshooting.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts and body slots · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Parts and body slots · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html" aria-current="page">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="parts-and-body-slots">Parts and body slots<a class="headerlink" href="#parts-and-body-slots" title="Permanent link">#</a></h1>
+<h2 id="the-four-places">The four places<a class="headerlink" href="#the-four-places" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>What goes there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Head</td>
+<td>Scopes, scanners, sensors and hacking decks</td>
+</tr>
+<tr>
+<td>Torso</td>
+<td>Power, cooling, storage and most plating. Your core is here</td>
+</tr>
+<tr>
+<td>Arms</td>
+<td>Weapons, and the gear that helps you use them</td>
+</tr>
+<tr>
+<td>Legs</td>
+<td>Drives, and gear for dodging and moving quietly</td>
+</tr>
+</tbody>
+</table>
+<p>Each frame starts with a different number of slots in each place, and you add two more on every level you climb. A part
+only fits its own place.</p>
+<h2 id="how-a-hit-lands">How a hit lands<a class="headerlink" href="#how-a-hit-lands" title="Permanent link">#</a></h2>
+<p>A hit first picks a place on the body, then something in that place. These are the odds when a robot has something
+everywhere:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Head</th>
+<th>Torso</th>
+<th>Arms</th>
+<th>Legs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hits on you</td>
+<td>13%</td>
+<td>33%</td>
+<td>29%</td>
+<td>24%</td>
+</tr>
+<tr>
+<td>Hits on them</td>
+<td>8%</td>
+<td>60%</td>
+<td>16%</td>
+<td>16%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An empty head, pair of arms or pair of legs can't be hit, so those shots land somewhere else. Often that's your torso.</li>
+<li>Inside one place, bulkier parts take more of the hits. That's what plating is for, and it only covers the place it's
+  on. Your core shares the torso, so torso plating is what protects it.</li>
+<li>The rig screen shows the share of hits for each place, with what you're wearing now.</li>
+</ul>
+<p>This works the other way too. Call a shot with <strong>AIM</strong> to go for something: a Bloodhound without the sniffer on its head
+can't track you, a robot without legs can't chase you, and one without arms can only ram.</p>
+<h2 id="kinds-of-part">Kinds of part<a class="headerlink" href="#kinds-of-part" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Power</strong> makes and stores energy, and runs hot. Always torso.</li>
+<li><strong>Drives</strong> carry your weight and set your speed. Only your strongest type runs at once. Always legs.</li>
+<li><strong>Weapons</strong> need energy, scrap or both. Always arms.</li>
+<li><strong>Gear</strong> is everything else. Each piece is made for one place on the body.</li>
+</ul>
+<h2 id="prefixes">Prefixes<a class="headerlink" href="#prefixes" title="Permanent link">#</a></h2>
+<p>Some parts are better or worse than the plain version, and say so in their name: <em>Tuned</em>, <em>Hardened</em>, <em>Light</em>, <em>Worn</em>,
+<em>Faulty</em> and so on. A fabricator can add one more prefix to a part, once.</p>
+<h2 id="every-part">Every part<a class="headerlink" href="#every-part" title="Permanent link">#</a></h2>
+<p>Tier is roughly how high in the tower it turns up. This table is made from the game's data by <code>tools/wiki_tables.js</code>.</p>
+<!-- parts -->
+
+<h3 id="head">Head<a class="headerlink" href="#head" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Kind</th>
+<th>Tier</th>
+<th>What it does</th>
+<th>Mass</th>
+<th>Integrity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pawnshop Scope</td>
+<td>Gear</td>
+<td>1</td>
+<td>+5 accuracy</td>
+<td>1</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Signal Sniffer</td>
+<td>Gear</td>
+<td>1</td>
+<td>+10 scan range, uses 1 energy</td>
+<td>1</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Cracked Deck</td>
+<td>Gear</td>
+<td>1</td>
+<td>+10 hacking</td>
+<td>1</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Riot Visor</td>
+<td>Gear</td>
+<td>2</td>
+<td>plating</td>
+<td>1</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Targeting Chip</td>
+<td>Gear</td>
+<td>2</td>
+<td>+9 accuracy, uses 1 energy</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Survey Lidar</td>
+<td>Gear</td>
+<td>2</td>
+<td>+2 sight, uses 1 energy</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Chop Scanner</td>
+<td>Gear</td>
+<td>2</td>
+<td>+20% salvage</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Weak-Point Index</td>
+<td>Gear</td>
+<td>3</td>
+<td>+35% core hits</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Deep Sniffer</td>
+<td>Gear</td>
+<td>3</td>
+<td>+18 scan range, uses 2 energy</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Spoofed Badge</td>
+<td>Gear</td>
+<td>3</td>
+<td>+20 hacking</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Quiet Firmware</td>
+<td>Gear</td>
+<td>3</td>
+<td>+2 quiet, uses 1 energy</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Predictive Model</td>
+<td>Gear</td>
+<td>4</td>
+<td>+15 accuracy, uses 2 energy</td>
+<td>1</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Blast Helm</td>
+<td>Gear</td>
+<td>5</td>
+<td>plating, 25% Electromagnetic resistance</td>
+<td>2</td>
+<td>165</td>
+</tr>
+<tr>
+<td>Cartographer Array</td>
+<td>Gear</td>
+<td>5</td>
+<td>+14 scan range, +4 sight, uses 3 energy</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Daemon Swarm</td>
+<td>Gear</td>
+<td>5</td>
+<td>+32 hacking, uses 2 energy</td>
+<td>1</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Certainty Engine</td>
+<td>Gear</td>
+<td>6</td>
+<td>+22 accuracy, uses 3 energy</td>
+<td>2</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Null Entry</td>
+<td>Gear</td>
+<td>6</td>
+<td>+4 quiet, uses 2 energy</td>
+<td>1</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Ghostwriter</td>
+<td>Gear</td>
+<td>7</td>
+<td>+46 hacking, uses 3 energy</td>
+<td>1</td>
+<td>39</td>
+</tr>
+</tbody>
+</table>
+<h3 id="torso">Torso<a class="headerlink" href="#torso" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Kind</th>
+<th>Tier</th>
+<th>What it does</th>
+<th>Mass</th>
+<th>Integrity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dumpster Cell</td>
+<td>Power</td>
+<td>1</td>
+<td>+5 energy a turn, stores 20, 1 heat</td>
+<td>1</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Bootleg Battery</td>
+<td>Power</td>
+<td>1</td>
+<td>+2 energy a turn, stores 60, 0 heat</td>
+<td>2</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Lease-Grade Generator</td>
+<td>Power</td>
+<td>2</td>
+<td>+8 energy a turn, stores 25, 2 heat</td>
+<td>3</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Twin-Stack Cell</td>
+<td>Power</td>
+<td>2</td>
+<td>+6 energy a turn, stores 45, 1 heat</td>
+<td>2</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Fission Drum</td>
+<td>Power</td>
+<td>3</td>
+<td>+13 energy a turn, stores 30, 5 heat</td>
+<td>5</td>
+<td>63</td>
+</tr>
+<tr>
+<td>Capacitor Bank</td>
+<td>Power</td>
+<td>3</td>
+<td>+4 energy a turn, stores 110, 1 heat</td>
+<td>3</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Ion Block</td>
+<td>Power</td>
+<td>4</td>
+<td>+16 energy a turn, stores 50, 3 heat</td>
+<td>4</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Care-Bot Battery</td>
+<td>Power</td>
+<td>4</td>
+<td>+11 energy a turn, stores 90, 1 heat</td>
+<td>3</td>
+<td>66</td>
+</tr>
+<tr>
+<td>Fusion Lattice</td>
+<td>Power</td>
+<td>5</td>
+<td>+22 energy a turn, stores 60, 6 heat</td>
+<td>6</td>
+<td>90</td>
+</tr>
+<tr>
+<td>Tower Reactor</td>
+<td>Power</td>
+<td>6</td>
+<td>+28 energy a turn, stores 80, 7 heat</td>
+<td>7</td>
+<td>113</td>
+</tr>
+<tr>
+<td>Antimatter Escrow</td>
+<td>Power</td>
+<td>7</td>
+<td>+36 energy a turn, stores 110, 9 heat</td>
+<td>7</td>
+<td>120</td>
+</tr>
+<tr>
+<td>Founder's Reactor</td>
+<td>Power</td>
+<td>8</td>
+<td>+46 energy a turn, stores 150, 8 heat</td>
+<td>8</td>
+<td>150</td>
+</tr>
+<tr>
+<td>Sheet Metal</td>
+<td>Gear</td>
+<td>1</td>
+<td>plating</td>
+<td>2</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Vent Fins</td>
+<td>Gear</td>
+<td>1</td>
+<td>+6 cooling</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Parcel Rack</td>
+<td>Gear</td>
+<td>1</td>
+<td>+3 bag slots</td>
+<td>1</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Scrap Hopper</td>
+<td>Gear</td>
+<td>1</td>
+<td>+80 scrap storage</td>
+<td>1</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Vending Armor</td>
+<td>Gear</td>
+<td>2</td>
+<td>plating</td>
+<td>3</td>
+<td>90</td>
+</tr>
+<tr>
+<td>Heat Sink</td>
+<td>Gear</td>
+<td>2</td>
+<td>+11 cooling</td>
+<td>2</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Pocket Capacitor</td>
+<td>Gear</td>
+<td>2</td>
+<td>+40 energy storage</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Composite Plate</td>
+<td>Gear</td>
+<td>3</td>
+<td>plating, 15% Kinetic resistance</td>
+<td>3</td>
+<td>120</td>
+</tr>
+<tr>
+<td>Chrome Foil</td>
+<td>Gear</td>
+<td>3</td>
+<td>plating, 45% Thermal resistance</td>
+<td>2</td>
+<td>66</td>
+</tr>
+<tr>
+<td>Faraday Mesh</td>
+<td>Gear</td>
+<td>3</td>
+<td>plating, 55% Electromagnetic resistance</td>
+<td>2</td>
+<td>66</td>
+</tr>
+<tr>
+<td>Coolant Loop</td>
+<td>Gear</td>
+<td>3</td>
+<td>+18 cooling, uses 1 energy</td>
+<td>2</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Lockbox Array</td>
+<td>Gear</td>
+<td>3</td>
+<td>+6 bag slots</td>
+<td>2</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Reactive Plate</td>
+<td>Gear</td>
+<td>4</td>
+<td>plating, 50% Explosive resistance</td>
+<td>4</td>
+<td>105</td>
+</tr>
+<tr>
+<td>Scrap Silo</td>
+<td>Gear</td>
+<td>4</td>
+<td>+200 scrap storage</td>
+<td>3</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Nanite Pump</td>
+<td>Gear</td>
+<td>4</td>
+<td>+3 part repair, uses 2 energy</td>
+<td>2</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Merc Drone Bay</td>
+<td>Gear</td>
+<td>4</td>
+<td>carries a drone</td>
+<td>3</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Vault Door Slab</td>
+<td>Gear</td>
+<td>5</td>
+<td>plating, 20% Kinetic resistance, 20% Explosive resistance</td>
+<td>6</td>
+<td>255</td>
+</tr>
+<tr>
+<td>Cryo Exchanger</td>
+<td>Gear</td>
+<td>5</td>
+<td>+30 cooling, uses 3 energy</td>
+<td>3</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Core Stitcher</td>
+<td>Gear</td>
+<td>5</td>
+<td>+1 core repair, uses 3 energy</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Micro-Forge</td>
+<td>Gear</td>
+<td>5</td>
+<td>+20% kitbash chance, uses 2 energy</td>
+<td>2</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Boardroom Ablative</td>
+<td>Gear</td>
+<td>6</td>
+<td>plating, 20% Kinetic resistance, 20% Thermal resistance, 20% Electromagnetic resistance</td>
+<td>5</td>
+<td>270</td>
+</tr>
+<tr>
+<td>Executive Ward</td>
+<td>Gear</td>
+<td>6</td>
+<td>+45% damage absorbed, uses 5 energy</td>
+<td>2</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Corporate Aegis</td>
+<td>Gear</td>
+<td>7</td>
+<td>plating, 30% Kinetic resistance, 30% Thermal resistance, 30% Electromagnetic resistance, 30% Explosive resistance</td>
+<td>6</td>
+<td>360</td>
+</tr>
+<tr>
+<td>Void Radiator</td>
+<td>Gear</td>
+<td>7</td>
+<td>+48 cooling, uses 4 energy</td>
+<td>3</td>
+<td>60</td>
+</tr>
+</tbody>
+</table>
+<h3 id="arms">Arms<a class="headerlink" href="#arms" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Kind</th>
+<th>Tier</th>
+<th>What it does</th>
+<th>Mass</th>
+<th>Integrity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shutter Bracer</td>
+<td>Gear</td>
+<td>2</td>
+<td>plating</td>
+<td>2</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Field Welder</td>
+<td>Gear</td>
+<td>2</td>
+<td>+1 part repair, uses 1 energy</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Recoil Damper</td>
+<td>Gear</td>
+<td>2</td>
+<td>-3 recoil</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Hydraulic Servos</td>
+<td>Gear</td>
+<td>2</td>
+<td>+30% melee damage</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Tinker Kit</td>
+<td>Gear</td>
+<td>2</td>
+<td>+10% kitbash chance</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Deflector Field</td>
+<td>Gear</td>
+<td>3</td>
+<td>+25% damage absorbed, uses 3 energy</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Autoloader</td>
+<td>Gear</td>
+<td>3</td>
+<td>-25 ticks a volley</td>
+<td>2</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Riot Shield</td>
+<td>Gear</td>
+<td>4</td>
+<td>plating, 15% Kinetic resistance</td>
+<td>4</td>
+<td>165</td>
+</tr>
+<tr>
+<td>Fire Control Bus</td>
+<td>Gear</td>
+<td>4</td>
+<td>+15% ranged damage, uses 2 energy</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Rivet Gun</td>
+<td>Weapon</td>
+<td>1</td>
+<td>5-10 Kinetic, range 7, 1 energy, 1 scrap, 2 heat</td>
+<td>2</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Nail Driver</td>
+<td>Weapon</td>
+<td>1</td>
+<td>2-5 x2 Kinetic, range 6, 1 energy, 1 scrap, 2 heat</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Cutting Laser</td>
+<td>Weapon</td>
+<td>1</td>
+<td>4-9 Thermal, range 8, 3 energy, 4 heat</td>
+<td>2</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Claw Hammer</td>
+<td>Weapon</td>
+<td>1</td>
+<td>7-13 Impact, melee, 1 energy, 1 heat</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Box Cutter</td>
+<td>Weapon</td>
+<td>1</td>
+<td>5-10 Slashing, melee, 1 energy, 1 heat</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Repo Carbine</td>
+<td>Weapon</td>
+<td>2</td>
+<td>7-14 Kinetic, range 9, 2 energy, 1 scrap, 3 heat</td>
+<td>2</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Scrap Shotgun</td>
+<td>Weapon</td>
+<td>2</td>
+<td>2-5 x5 Kinetic, range 5, 1 energy, 2 scrap, 3 heat</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Beam Emitter</td>
+<td>Weapon</td>
+<td>2</td>
+<td>7-13 Thermal, range 9, 5 energy, 6 heat</td>
+<td>2</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Arc Pistol</td>
+<td>Weapon</td>
+<td>2</td>
+<td>4-10 Electromagnetic, range 6, 5 energy, 3 heat</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Grenade Tube</td>
+<td>Weapon</td>
+<td>2</td>
+<td>7-13 Explosive, range 6, 1 energy, 3 scrap, 6 heat</td>
+<td>3</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Rebar Spike</td>
+<td>Weapon</td>
+<td>2</td>
+<td>6-13 Piercing, melee, 1 energy, 1 heat</td>
+<td>1</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Slug Thrower</td>
+<td>Weapon</td>
+<td>3</td>
+<td>13-25 Kinetic, range 9, 3 energy, 2 scrap, 5 heat</td>
+<td>3</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Street Repeater</td>
+<td>Weapon</td>
+<td>3</td>
+<td>4-8 x4 Kinetic, range 8, 2 energy, 2 scrap, 5 heat</td>
+<td>3</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Plasma Carbine</td>
+<td>Weapon</td>
+<td>3</td>
+<td>11-20 Thermal, range 8, 7 energy, 9 heat</td>
+<td>2</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Pulse Arc</td>
+<td>Weapon</td>
+<td>3</td>
+<td>8-15 Electromagnetic, range 8, 7 energy, 5 heat</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Data Incinerator</td>
+<td>Weapon</td>
+<td>3</td>
+<td>5-10 x3 Thermal, range 4, 5 energy, 8 heat</td>
+<td>2</td>
+<td>42</td>
+</tr>
+<tr>
+<td>Rocket Pod</td>
+<td>Weapon</td>
+<td>3</td>
+<td>11-21 Explosive, range 9, 2 energy, 4 scrap, 9 heat</td>
+<td>4</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Chain Shears</td>
+<td>Weapon</td>
+<td>3</td>
+<td>13-24 Slashing, melee, 2 energy, 3 heat</td>
+<td>3</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Repo Hook</td>
+<td>Weapon</td>
+<td>3</td>
+<td>4-9 Slashing, melee, 2 energy, 2 heat</td>
+<td>2</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Rail Spike</td>
+<td>Weapon</td>
+<td>4</td>
+<td>21-35 Kinetic, range 14, 9 energy, 2 scrap, 11 heat</td>
+<td>4</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Chain Repeater</td>
+<td>Weapon</td>
+<td>4</td>
+<td>6-12 x5 Kinetic, range 9, 4 energy, 3 scrap, 8 heat</td>
+<td>5</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Plasma Rifle</td>
+<td>Weapon</td>
+<td>4</td>
+<td>16-30 Thermal, range 10, 9 energy, 13 heat</td>
+<td>3</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Lockout Beam</td>
+<td>Weapon</td>
+<td>4</td>
+<td>13-22 Electromagnetic, range 10, 10 energy, 7 heat</td>
+<td>3</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Demolition Launcher</td>
+<td>Weapon</td>
+<td>4</td>
+<td>15-28 Explosive, range 9, 3 energy, 6 scrap, 12 heat</td>
+<td>5</td>
+<td>54</td>
+</tr>
+<tr>
+<td>Hydraulic Ram</td>
+<td>Weapon</td>
+<td>4</td>
+<td>20-36 Impact, melee, 3 energy, 4 heat</td>
+<td>5</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Mono Stiletto</td>
+<td>Weapon</td>
+<td>4</td>
+<td>16-28 Piercing, melee, 2 energy, 2 heat</td>
+<td>1</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Heavy Mass Driver</td>
+<td>Weapon</td>
+<td>5</td>
+<td>33-52 Kinetic, range 12, 11 energy, 4 scrap, 14 heat</td>
+<td>6</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Particle Lance</td>
+<td>Weapon</td>
+<td>5</td>
+<td>26-42 Thermal, range 12, 14 energy, 18 heat</td>
+<td>4</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Thermobaric Tube</td>
+<td>Weapon</td>
+<td>5</td>
+<td>22-38 Explosive, range 8, 4 energy, 7 scrap, 18 heat</td>
+<td>5</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Mono Blade</td>
+<td>Weapon</td>
+<td>5</td>
+<td>26-44 Slashing, melee, 3 energy, 5 heat</td>
+<td>4</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Gauss Foreclosure</td>
+<td>Weapon</td>
+<td>6</td>
+<td>46-72 Kinetic, range 16, 16 energy, 4 scrap, 20 heat</td>
+<td>7</td>
+<td>90</td>
+</tr>
+<tr>
+<td>Phase Lance</td>
+<td>Weapon</td>
+<td>6</td>
+<td>36-56 Thermal, range 14, 18 energy, 24 heat</td>
+<td>4</td>
+<td>69</td>
+</tr>
+<tr>
+<td>Cease-and-Desist Array</td>
+<td>Weapon</td>
+<td>6</td>
+<td>12-22 x3 Electromagnetic, range 9, 16 energy, 14 heat</td>
+<td>4</td>
+<td>66</td>
+</tr>
+<tr>
+<td>Demolition Maul</td>
+<td>Weapon</td>
+<td>6</td>
+<td>44-74 Impact, melee, 5 energy, 8 heat</td>
+<td>8</td>
+<td>120</td>
+</tr>
+<tr>
+<td>Tectonic Charge</td>
+<td>Weapon</td>
+<td>7</td>
+<td>38-62 Explosive, range 10, 6 energy, 10 scrap, 26 heat</td>
+<td>7</td>
+<td>90</td>
+</tr>
+<tr>
+<td>Root Array</td>
+<td>Weapon</td>
+<td>7</td>
+<td>18-30 x2 Electromagnetic, range 13, 8 energy, 8 heat</td>
+<td>3</td>
+<td>135</td>
+</tr>
+<tr>
+<td>Eviction Notice</td>
+<td>Weapon</td>
+<td>8</td>
+<td>70-110 Thermal, range 16, 26 energy, 34 heat</td>
+<td>6</td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+<h3 id="legs">Legs<a class="headerlink" href="#legs" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Kind</th>
+<th>Tier</th>
+<th>What it does</th>
+<th>Mass</th>
+<th>Integrity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scrap Treads</td>
+<td>Drive</td>
+<td>1</td>
+<td>150 ticks a step, supports 9</td>
+<td>3</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Service Legs</td>
+<td>Drive</td>
+<td>1</td>
+<td>115 ticks a step, supports 5</td>
+<td>2</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Delivery Wheels</td>
+<td>Drive</td>
+<td>1</td>
+<td>85 ticks a step, supports 3</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Hauler Treads</td>
+<td>Drive</td>
+<td>2</td>
+<td>145 ticks a step, supports 14</td>
+<td>5</td>
+<td>90</td>
+</tr>
+<tr>
+<td>Repo Legs</td>
+<td>Drive</td>
+<td>2</td>
+<td>105 ticks a step, supports 7</td>
+<td>3</td>
+<td>54</td>
+</tr>
+<tr>
+<td>Hound Wheels</td>
+<td>Drive</td>
+<td>2</td>
+<td>75 ticks a step, supports 4</td>
+<td>2</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Lift Skirt</td>
+<td>Drive</td>
+<td>3</td>
+<td>70 ticks a step, supports 4</td>
+<td>2</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Flood Legs</td>
+<td>Drive</td>
+<td>3</td>
+<td>95 ticks a step, supports 9</td>
+<td>4</td>
+<td>66</td>
+</tr>
+<tr>
+<td>Vault Crawler</td>
+<td>Drive</td>
+<td>4</td>
+<td>130 ticks a step, supports 22</td>
+<td>7</td>
+<td>135</td>
+</tr>
+<tr>
+<td>Mag-Lev Skirt</td>
+<td>Drive</td>
+<td>4</td>
+<td>62 ticks a step, supports 6</td>
+<td>2</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Courier Rotor</td>
+<td>Drive</td>
+<td>4</td>
+<td>48 ticks a step, supports 2</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Compliance Legs</td>
+<td>Drive</td>
+<td>5</td>
+<td>88 ticks a step, supports 13</td>
+<td>5</td>
+<td>87</td>
+</tr>
+<tr>
+<td>Executive Glide</td>
+<td>Drive</td>
+<td>6</td>
+<td>56 ticks a step, supports 9</td>
+<td>3</td>
+<td>66</td>
+</tr>
+<tr>
+<td>Vector Vanes</td>
+<td>Drive</td>
+<td>6</td>
+<td>40 ticks a step, supports 3</td>
+<td>2</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Foreclosure Tracks</td>
+<td>Drive</td>
+<td>7</td>
+<td>120 ticks a step, supports 34</td>
+<td>9</td>
+<td>195</td>
+</tr>
+<tr>
+<td>Ghost Wing</td>
+<td>Drive</td>
+<td>8</td>
+<td>34 ticks a step, supports 4</td>
+<td>2</td>
+<td>51</td>
+</tr>
+<tr>
+<td>Shin Plates</td>
+<td>Gear</td>
+<td>1</td>
+<td>plating</td>
+<td>1</td>
+<td>54</td>
+</tr>
+<tr>
+<td>Baffle Muffler</td>
+<td>Gear</td>
+<td>1</td>
+<td>+1 quiet</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Gyro Dodger</td>
+<td>Gear</td>
+<td>2</td>
+<td>+7 evasion</td>
+<td>1</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Armored Skirt</td>
+<td>Gear</td>
+<td>4</td>
+<td>plating, 25% Explosive resistance</td>
+<td>3</td>
+<td>150</td>
+</tr>
+<tr>
+<td>Phase Coil</td>
+<td>Gear</td>
+<td>5</td>
+<td>+15 evasion, uses 3 energy</td>
+<td>1</td>
+<td>30</td>
+</tr>
+</tbody>
+</table>
+<!-- /parts -->
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Parts.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

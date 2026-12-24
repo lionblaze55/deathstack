@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save format · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Save format · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html" aria-current="page">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="save-format">Save format<a class="headerlink" href="#save-format" title="Permanent link">#</a></h1>
+<p>What Deathstack keeps in the browser, the two export file formats, every
+rule that <code>src/ui/saves/validate.js</code> enforces, and what to do when the shape of the run state <code>G</code>
+changes. Code lives in <code>src/ui/saves/</code> (<code>slots.js</code>, <code>files.js</code>, <code>migrate.js</code>, <code>validate.js</code>, <code>screen.js</code>) and
+<code>src/ui/core.js</code> (<code>store</code>, <code>saveNow</code>).</p>
+<h2 id="1-what-the-browser-stores">1. What the browser stores<a class="headerlink" href="#1-what-the-browser-stores" title="Permanent link">#</a></h2>
+<p>All keys are in <code>localStorage</code> and are prefixed <code>deathstack.</code> by the <code>store</code> helper in
+<code>src/ui/core.js</code>. Reads and writes are wrapped in try/catch, so a browser that blocks storage
+makes the game work without saving instead of crashing. <code>store.set</code> returns false on failure.</p>
+<table>
+<thead>
+<tr>
+<th>Full key</th>
+<th>Written by</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deathstack.save</code></td>
+<td><code>saveNow()</code> in <code>core.js</code></td>
+<td>The autosave: <code>JSON.stringify(G)</code> of the current run.</td>
+</tr>
+<tr>
+<td><code>deathstack.slot1</code>, <code>slot2</code>, <code>slot3</code></td>
+<td><code>writeSlot</code> and <code>ACT.impSlot</code> in <code>screen.js</code></td>
+<td>A manual slot: the same JSON as the autosave.</td>
+</tr>
+<tr>
+<td><code>deathstack.cfg</code></td>
+<td><code>saveCfg()</code> in <code>core.js</code></td>
+<td>The settings object <code>CFG</code> (skin, hand, dial, volumes, tile size, hints seen, and so on). Defaults are in <code>DEF_CFG</code>.</td>
+</tr>
+<tr>
+<td><code>deathstack.archive</code></td>
+<td><code>addArchive</code> in <code>screens/story.js</code></td>
+<td>Array of at most 30 past-run records, newest first: name, frame, result, depth code, score, seed, difficulty.</td>
+</tr>
+</tbody>
+</table>
+<p>Notes:</p>
+<ul>
+<li>The UI calls the autosave <code>autosave</code>, but it is stored under the key <code>save</code>. <code>slotStoreKey</code>
+  in <code>slots.js</code> does the translation. Slots use their own names (<code>slot1</code> to <code>slot3</code>) as keys.</li>
+<li>The autosave is written when the tab is hidden, on <code>pagehide</code>, and shortly after play events
+  (<code>saveSoon</code>). It is deleted when the run ends for good (a permadeath death, picking an ending, or
+  "Abandon the run"); a normal defeat in reboot mode keeps it. Slots and
+  exported files are never deleted by the game.</li>
+<li>A run state has a version number in <code>G.v</code>. See section 6.</li>
+<li>The game was called Deadstack before 1.0. <code>adoptOldStorage()</code> in <code>core.js</code> copies <code>deadstack.*</code> keys to
+  the new names once, if there is nothing newer.</li>
+<li>The Android app keeps the time of its last update check in <code>deathstack.updateCheck</code>.</li>
+</ul>
+<h2 id="2-export-file-formats">2. Export file formats<a class="headerlink" href="#2-export-file-formats" title="Permanent link">#</a></h2>
+<p>Both formats are JSON, pretty-printed with one-space indent, and share a wrapper:</p>
+<ul>
+<li><code>format</code>: always the string <code>deathstack-save</code> (<code>SAVE_FORMAT</code>). Files from before 1.0 say <code>deadstack-save</code> and are
+  still accepted.</li>
+<li><code>formatVersion</code>: the version of the wrapper, currently <code>1</code> (<code>SAVE_FORMAT_VERSION</code>). This is
+  separate from the run-state version <code>G.v</code>.</li>
+<li><code>kind</code>: <code>run</code> or <code>backup</code>.</li>
+<li><code>game</code>: <code>Deathstack</code> (informational only, never checked).</li>
+<li><code>exportedAt</code>: ISO date-time string.</li>
+</ul>
+<h3 id="run-file-kind-run">Run file (<code>kind: "run"</code>)<a class="headerlink" href="#run-file-kind-run" title="Permanent link">#</a></h3>
+<p>Made by <code>makeRunFile</code>; named like <code>deathstack-NAME-L3-T412-2026-11-04-1507.json</code>. It holds one
+complete run. <code>summary</code> is for humans and is ignored on import (the importer recomputes it from
+<code>state</code>).</p>
+<pre><code class="language-json">{
+ &quot;format&quot;: &quot;deathstack-save&quot;,
+ &quot;formatVersion&quot;: 1,
+ &quot;kind&quot;: &quot;run&quot;,
+ &quot;game&quot;: &quot;Deathstack&quot;,
+ &quot;exportedAt&quot;: &quot;2026-11-04T15:07:12.000Z&quot;,
+ &quot;summary&quot;: { &quot;name&quot;: &quot;ROOK&quot;, &quot;frame&quot;: &quot;Scrapper&quot;, &quot;level&quot;: &quot;L3 Name&quot;, &quot;turns&quot;: 412 },
+ &quot;state&quot;: { &quot;v&quot;: 5, &quot;seed&quot;: &quot;K3F9Q&quot;, &quot;depth&quot;: 2, &quot;bots&quot;: [ &quot;...&quot; ], &quot;map&quot;: { &quot;...&quot;: &quot;...&quot; } }
+}
+</code></pre>
+<p>(<code>summary</code> is shortened here. The real one has the fields returned by <code>summarize</code> in
+<code>slots.js</code>. <code>state</code> is the whole <code>G</code>.)</p>
+<h3 id="backup-file-kind-backup">Backup file (<code>kind: "backup"</code>)<a class="headerlink" href="#backup-file-kind-backup" title="Permanent link">#</a></h3>
+<p>Made by <code>makeBackupFile</code> ("Export everything"); named <code>deathstack-backup-YYYY-MM-DD-HHMM.json</code>.
+It holds every stored run that exists, keyed <code>autosave</code>, <code>slot1</code>, <code>slot2</code>, <code>slot3</code>, plus the
+settings and past runs, for moving to another device.</p>
+<pre><code class="language-json">{
+ &quot;format&quot;: &quot;deathstack-save&quot;,
+ &quot;formatVersion&quot;: 1,
+ &quot;kind&quot;: &quot;backup&quot;,
+ &quot;game&quot;: &quot;Deathstack&quot;,
+ &quot;exportedAt&quot;: &quot;2026-11-04T15:07:12.000Z&quot;,
+ &quot;runs&quot;: { &quot;autosave&quot;: { &quot;v&quot;: 5, &quot;...&quot;: &quot;...&quot; }, &quot;slot2&quot;: { &quot;v&quot;: 5, &quot;...&quot;: &quot;...&quot; } },
+ &quot;settings&quot;: { &quot;skin&quot;: &quot;neon&quot;, &quot;hand&quot;: &quot;right&quot;, &quot;tile&quot;: 30, &quot;seen&quot;: {} },
+ &quot;archive&quot;: [ { &quot;name&quot;: &quot;ROOK&quot;, &quot;frame&quot;: &quot;Scrapper&quot;, &quot;result&quot;: &quot;Died&quot;, &quot;depth&quot;: &quot;L3&quot;, &quot;score&quot;: 120, &quot;seed&quot;: &quot;K3F9Q&quot;, &quot;diff&quot;: &quot;Normal&quot; } ]
+}
+</code></pre>
+<h3 id="a-third-accepted-shape">A third accepted shape<a class="headerlink" href="#a-third-accepted-shape" title="Permanent link">#</a></h3>
+<p><code>parseImport</code> also accepts a bare run state (an object with <code>v</code> and <code>bots</code> and no <code>format</code>) and
+wraps it as a run file. This lets players paste what an older build wrote.</p>
+<h2 id="3-import-pipeline">3. Import pipeline<a class="headerlink" href="#3-import-pipeline" title="Permanent link">#</a></h2>
+<ol>
+<li><code>importFileObj</code> refuses a picked file larger than <code>MAX_IMPORT</code> (8 MiB) before reading it.
+   Pasted text goes straight to step 2.</li>
+<li><code>parseImport(text)</code> throws <code>SaveError</code> with a plain reason, or returns a checked preview.</li>
+<li><code>importPreview</code> shows the preview. Nothing is stored or loaded until the player confirms.</li>
+<li>Confirmed runs are stored with <code>JSON.stringify(importView.state)</code>, or played via <code>playState</code>
+   (which loads a deep copy). A confirmed backup is written key by key by <code>ACT.impRestore</code>.</li>
+</ol>
+<p>Slots and the autosave go through <code>checkState</code> too, so there is one way in for every saved run.</p>
+<h2 id="4-validation-rules">4. Validation rules<a class="headerlink" href="#4-validation-rules" title="Permanent link">#</a></h2>
+<p>Every failure throws <code>SaveError</code>. The message completes the sentence "That file could not be
+imported because ...", so each reason below is the text the player sees.</p>
+<h3 id="41-file-level-parseimport">4.1 File level (<code>parseImport</code>)<a class="headerlink" href="#41-file-level-parseimport" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Reason shown</th>
+<th>Guards against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text length at most <code>MAX_IMPORT</code></td>
+<td>"the file is too large to be a save"</td>
+<td>A huge file freezing the page in <code>JSON.parse</code> or filling storage.</td>
+</tr>
+<tr>
+<td>A leading byte-order mark is stripped, then it must parse as JSON</td>
+<td>"it is not valid JSON"</td>
+<td>Random or truncated files; BOM from some editors.</td>
+</tr>
+<tr>
+<td>Result must be an object</td>
+<td>"it is not a Deathstack save"</td>
+<td>Files that are valid JSON but a number, string or null.</td>
+</tr>
+<tr>
+<td><code>format</code> must equal <code>deathstack-save</code>, or the old <code>deadstack-save</code> (bare states excepted)</td>
+<td>"it is not a Deathstack save"</td>
+<td>Importing another program's JSON.</td>
+</tr>
+<tr>
+<td><code>formatVersion</code> must not exceed <code>SAVE_FORMAT_VERSION</code></td>
+<td>"it was made by a newer version of the game"</td>
+<td>A file whose layout this build cannot understand.</td>
+</tr>
+<tr>
+<td><code>kind</code> must be <code>run</code> or <code>backup</code></td>
+<td>"it is not a Deathstack save"</td>
+<td>Unknown or missing kinds.</td>
+</tr>
+<tr>
+<td>In a backup, each run is checked separately; failures are skipped and listed</td>
+<td>"Skipped because they failed checks" on the preview</td>
+<td>One bad slot ruining a whole backup.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-run-state-checkstate">4.2 Run state (<code>checkState</code>)<a class="headerlink" href="#42-run-state-checkstate" title="Permanent link">#</a></h3>
+<p>Checks run in this order, and the first failure stops everything.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Reason shown</th>
+<th>Guards against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State must be a non-array object</td>
+<td>"it has no run in it"</td>
+<td>Wrong JSON shape.</td>
+</tr>
+<tr>
+<td><code>v</code> greater than <code>STATE_VERSION</code></td>
+<td>"it was made by a newer version of the game"</td>
+<td>State with fields this build does not know.</td>
+</tr>
+<tr>
+<td><code>v</code> not equal to <code>STATE_VERSION</code> after <code>migrateState</code> has run (also when missing)</td>
+<td>"it was made by an older, incompatible version of the game"</td>
+<td>Old shapes with no migration. See section 6.</td>
+</tr>
+<tr>
+<td>Deep scan, see 4.3</td>
+<td>"it contains text the game cannot accept" and similar</td>
+<td>Markup injection, prototype pollution, stack overflow.</td>
+</tr>
+<tr>
+<td>Not <code>over</code> and not <code>ending</code></td>
+<td>"that run has already finished"</td>
+<td>Loading a dead or finished run into play.</td>
+</tr>
+<tr>
+<td><code>depth</code> is an integer in <code>0</code> to <code>STRATA.length - 1</code></td>
+<td>"its level is invalid"</td>
+<td>Reading a missing level entry (<code>STRATA[depth]</code> is used everywhere).</td>
+</tr>
+<tr>
+<td><code>chassis</code> is in <code>CHASSIS</code>, <code>difficulty</code> is in <code>DIFFICULTY</code></td>
+<td>"its frame or difficulty is invalid"</td>
+<td>Missing table entries.</td>
+</tr>
+<tr>
+<td><code>clauses</code>, <code>fw</code>, <code>docs</code>, <code>schem</code> are arrays and every entry exists in <code>CLAUSES</code>, <code>FIRMWARE</code>, <code>DOCS</code>, <code>PART_DEFS</code></td>
+<td>"its upgrade or record lists are damaged"</td>
+<td>Unknown ids that would hit <code>undefined.name</code> in the UI.</td>
+</tr>
+<tr>
+<td><code>rs</code>, <code>clock</code>, <code>nextTick</code>, <code>turns</code>, <code>scrutiny</code>, <code>nextHunt</code>, <code>seals</code> are finite numbers</td>
+<td>"its counters are damaged"</td>
+<td><code>NaN</code> and <code>Infinity</code>, which break the random generator and the turn clock.</td>
+</tr>
+<tr>
+<td><code>color</code> matches <code>#rrggbb</code> (<code>HEX</code>)</td>
+<td>"its robot color is invalid"</td>
+<td>Colors are written into <code>style</code> attributes and canvas fills; a crafted value could add CSS or attributes.</td>
+</tr>
+<tr>
+<td><code>flags</code> and <code>stats</code> are objects, <code>log</code> is an array</td>
+<td>"its run data is damaged"</td>
+<td>Crashes on first write to these.</td>
+</tr>
+<tr>
+<td><code>map.t</code> and <code>map.ex</code> have exactly <code>MW * MH</code> (64 x 64) entries; every tile is an integer 0 to 10; <code>rooms</code>, <code>items</code>, <code>mach</code>, <code>traps</code> are arrays and there is at least one room</td>
+<td>"its map is damaged"</td>
+<td>Out-of-range indexing, unknown tile kinds (<code>T</code> has values 0 to 10).</td>
+</tr>
+<tr>
+<td>Each floor item has integer in-bounds <code>x</code>, <code>y</code> and either a valid part or a finite <code>scrap</code> amount</td>
+<td>"a floor item is damaged"</td>
+<td>Items drawn off the map or with no usable content.</td>
+</tr>
+<tr>
+<td>Each machine passes <code>checkMachine</code>, see 4.5</td>
+<td>"a machine is damaged" and similar</td>
+<td>Same.</td>
+</tr>
+<tr>
+<td>Each trap has integer in-bounds <code>x</code>, <code>y</code></td>
+<td>"a trap is damaged"</td>
+<td>Same.</td>
+</tr>
+<tr>
+<td><code>aim</code> is in <code>AIMS</code></td>
+<td>"its targeting mode is invalid"</td>
+<td>Unknown called-shot mode.</td>
+</tr>
+<tr>
+<td><code>mode</code> (if present) is in <code>GO_DOWN</code>; <code>density</code> (if present) is in <code>DENSITY</code>; <code>fireMode</code> (if present) is <code>kill</code> or <code>disable</code></td>
+<td>"its settings are invalid"</td>
+<td>Unknown option keys.</td>
+</tr>
+<tr>
+<td><code>pendingDown</code> (if present) has array <code>parts</code>, <code>kept</code>, <code>issued</code></td>
+<td>"its takedown data is damaged"</td>
+<td>Crashes when the player is stripped after a defeat.</td>
+</tr>
+<tr>
+<td><code>pending</code> (if present) has integer <code>slots</code> and <code>fwChoices</code>, an array of known firmware ids</td>
+<td>"its level-up data is damaged"</td>
+<td>Crashes on the between-levels upgrade screen (<code>ratify</code>).</td>
+</tr>
+<tr>
+<td><code>bots</code> is a non-empty array whose first entry is the player (<code>isP</code>)</td>
+<td>"it has no player robot"</td>
+<td><code>player()</code> returning the wrong or missing robot.</td>
+</tr>
+<tr>
+<td>Each robot has integer in-bounds <code>x</code>, <code>y</code></td>
+<td>"a robot is off the map"</td>
+<td>Reading outside the occupancy grid.</td>
+</tr>
+<tr>
+<td>No two robots on one tile</td>
+<td>"two robots share a tile"</td>
+<td>The occupancy map holds one robot per tile; duplicates would make one invisible and untargetable.</td>
+</tr>
+<tr>
+<td>Each robot has an integer <code>id</code>, finite <code>core</code>, <code>coreMax</code> above 0, finite <code>ready</code>, and a <code>parts</code> array</td>
+<td>"a robot is damaged"</td>
+<td><code>NaN</code> timing and hit points.</td>
+</tr>
+<tr>
+<td>Every non-player robot's <code>kind</code> exists in <code>BOTS</code></td>
+<td>"it lists a robot this version does not have"</td>
+<td><code>BOTS[kind]</code> being undefined.</td>
+</tr>
+<tr>
+<td>A robot's optional color <code>c</code> matches <code>HEX</code></td>
+<td>"a robot color is invalid"</td>
+<td>Same as <code>color</code> above.</td>
+</tr>
+<tr>
+<td>Every part of every robot (<code>parts</code> and <code>held</code>) passes <code>checkPart</code></td>
+<td>"a part is damaged" and similar</td>
+<td>See 4.4.</td>
+</tr>
+<tr>
+<td>The player has array <code>inv</code>, finite <code>energy</code> and <code>scrap</code>, and a <code>slots</code> object</td>
+<td>"the player robot is damaged"</td>
+<td>Crashes in the HUD.</td>
+</tr>
+<tr>
+<td>Every <code>inv</code> part passes <code>checkPart</code></td>
+<td>as above</td>
+<td>As above.</td>
+</tr>
+<tr>
+<td><code>slots.head</code>, <code>torso</code>, <code>arms</code>, <code>legs</code> are integers 0 to 60</td>
+<td>"its slots are damaged"</td>
+<td>Huge slot counts that make the RIG tab render thousands of rows.</td>
+</tr>
+<tr>
+<td>Trial load, see 4.6</td>
+<td>"it would not load"</td>
+<td>Anything the shape checks missed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-deep-text-scan-scan">4.3 Deep text scan (<code>scan</code>)<a class="headerlink" href="#43-deep-text-scan-scan" title="Permanent link">#</a></h3>
+<p><code>scan</code> walks the whole state, including every robot, part and log line. It rejects:</p>
+<ul>
+<li>any string that contains <code>&lt;</code>, or is longer than 2000 characters;</li>
+<li>any string that contains <code>"</code>, unless it sits under a key named <code>text</code> (log lines are the only
+  place a double quote is allowed, and the Log sheet escapes them);</li>
+<li>the object keys <code>__proto__</code>, <code>constructor</code> and <code>prototype</code>;</li>
+<li>nesting deeper than 12 levels (arrays count as a level).</li>
+</ul>
+<p>Reasons: strings from a state end up in HTML built by template literals, in <code>data-a</code> attributes
+and in inline <code>style</code> values. <code>&lt;</code> blocks tags. <code>"</code> blocks breaking out of an attribute value.
+The length cap stops layout-breaking or memory-hungry text. The three keys block prototype
+pollution when objects are merged or cloned. The depth cap stops a deeply nested file from
+overflowing the call stack in <code>scan</code> or in <code>JSON.stringify</code> later.</p>
+<h3 id="44-parts-checkpart">4.4 Parts (<code>checkPart</code>)<a class="headerlink" href="#44-parts-checkpart" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Reason shown</th>
+<th>Guards against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part is an object</td>
+<td>"a part is damaged"</td>
+<td>Wrong shape.</td>
+</tr>
+<tr>
+<td><code>id</code> exists in <code>PART_DEFS</code></td>
+<td>"it lists a part this version does not have"</td>
+<td>Parts removed or renamed in a later version.</td>
+</tr>
+<tr>
+<td><code>slot</code> and <code>kind</code> equal the definition's; <code>integ</code> and <code>max</code> are finite; <code>max</code> above 0</td>
+<td>"a part is damaged"</td>
+<td>A weapon claiming to be a power part, <code>NaN</code> health, divide-by-zero in integrity bars.</td>
+</tr>
+<tr>
+<td><code>uid</code> is an integer</td>
+<td>"a part is damaged"</td>
+<td>Uids are written into <code>data-a="bagPick:&lt;uid&gt;"</code> and similar attributes. A non-number could inject attribute text.</td>
+</tr>
+<tr>
+<td><code>baseMax</code> (if present) is finite and above 0</td>
+<td>"a part is damaged"</td>
+<td><code>NaN</code> in repair math.</td>
+</tr>
+<tr>
+<td><code>dt</code>, <code>ptype</code> and <code>wclass</code> equal the definition's</td>
+<td>"a part is damaged"</td>
+<td>Edited damage types or drive classes that the combat code indexes by name.</td>
+</tr>
+<tr>
+<td><code>affix</code> and <code>refit</code> (if present) exist in <code>AFFIXES</code></td>
+<td>"a part is damaged"</td>
+<td>Unknown modifier ids.</td>
+</tr>
+<tr>
+<td>If the definition has <code>dmg</code>, the part has a two-number <code>dmg</code> array</td>
+<td>"a weapon is damaged"</td>
+<td>Weapons that crash the damage roll.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-machines-checkmachine">4.5 Machines (<code>checkMachine</code>)<a class="headerlink" href="#45-machines-checkmachine" title="Permanent link">#</a></h3>
+<p>All machines need an integer in-bounds <code>x</code>, <code>y</code> and a <code>type</code> from <code>MACHINE_TYPES</code>; <code>id</code>, if
+present, must be an integer ("a machine is damaged"). Then, by type:</p>
+<ul>
+<li><code>terminal</code>: <code>used</code> is an object, <code>tier</code> and <code>trace</code> are finite, and <code>doc</code> and <code>doc2</code>, if
+  present, are keys of <code>DOCS</code> ("a terminal is damaged").</li>
+<li><code>npc</code>: <code>enc</code> is a key of <code>ENCOUNTERS</code> ("a character on the map is damaged").</li>
+<li><code>repair</code>: <code>charges</code> and <code>coreCharges</code> are finite ("a repair bay is damaged").</li>
+<li><code>coolant</code>: <code>charges</code> is finite ("a coolant vent is damaged").</li>
+<li><code>cap</code>: <code>hp</code> is finite ("a capacitor is damaged").</li>
+</ul>
+<p>These fields are read by the machine sheets without further checks. <code>fab</code>, <code>scrap</code>, <code>lectern</code>
+and <code>lamp</code> need nothing beyond the common checks.</p>
+<h3 id="46-the-trial-load">4.6 The trial load<a class="headerlink" href="#46-the-trial-load" title="Permanent link">#</a></h3>
+<p>The last step of <code>checkState</code> makes a deep copy, runs <code>loadState</code> on it, calls <code>derive</code> on every
+robot, builds the player's sprite, and asks the engine for a terminal command list. Any
+non-<code>SaveError</code> exception becomes "it would not load". A <code>finally</code> block puts back the game
+that was running (<code>G</code>, plus <code>OCC</code> and <code>SCAN</code> when there was none), so validating an import while
+playing does not disturb the current run. This catches combinations the shape checks cannot
+see. It does not simulate turns, so a state may still misbehave later.</p>
+<h3 id="47-settings-and-past-runs-in-a-backup">4.7 Settings and past runs in a backup<a class="headerlink" href="#47-settings-and-past-runs-in-a-backup" title="Permanent link">#</a></h3>
+<p><code>sanitizeCfg</code> keeps only keys that exist in <code>DEF_CFG</code> and whose type matches the default's type
+(a boolean stays a boolean). <code>seen</code> is skipped. Then it removes unknown choices: <code>skin</code> must be
+in <code>SKINS</code>, <code>hand</code> is <code>left</code> or <code>right</code>, <code>dial</code> is <code>s</code>, <code>m</code> or <code>l</code>, <code>motion</code> is <code>full</code> or <code>low</code>,
+<code>deck</code> must be <code>dock</code>; <code>tile</code> is clamped to 14 to 46, and <code>volume</code> and <code>musicVol</code> to 0 to 1. This
+stops a file from adding settings the game does not define, or from setting a skin name that
+<code>SKINS</code> does not define, which <code>applyCfg</code> writes to <code>data-skin</code> and the renderer indexes.</p>
+<p><code>sanitizeArchive</code> keeps at most 30 records. Each record is rebuilt from six known fields, each
+turned into a string and cut to 120 characters, and <code>score</code> must be a finite number or becomes
+0. This matters because the Past runs screen prints <code>score</code> without escaping, so it has to be a
+number. The strings are escaped when shown.</p>
+<p>Known gap: the <code>seen</code> object in a backup's settings (the list of tips already shown) is accepted
+as is when it is an object. It is only used as <code>CFG.seen[key]</code> flags, so the risk is low, but it
+is not scanned.</p>
+<h2 id="5-why-strict-validation-matters">5. Why strict validation matters<a class="headerlink" href="#5-why-strict-validation-matters" title="Permanent link">#</a></h2>
+<p>An imported file is untrusted text that the game will later put into HTML. The UI is built with
+template literals and <code>innerHTML</code>, and values from <code>G</code> appear in text, in <code>data-a="name:arg"</code>
+attributes read by the click handler, and in <code>style</code> attributes. The game escapes text it
+prints (<code>esc()</code>), but it does not and cannot escape everything it concatenates into attributes,
+because it assumes <code>G</code> is well formed. A hand-edited save with a part uid of <code>1" onmouseover="...</code>
+or a color of <code>red;background:url(...)</code> would otherwise run script or restyle the page in the
+player's session. Players share saves, so this is a realistic attack: someone posts a "lucky
+seed" file.</p>
+<p>Strict validation also keeps corrupt saves from causing crashes that are hard to recover from:
+a <code>NaN</code> in the turn clock, a robot on a missing tile, or an unknown part id would throw inside
+the draw loop, and since the game autosaves, the bad state would load again on every launch.
+Checking at the boundary means the rest of the code can keep treating <code>G</code> as trusted.</p>
+<p>So: be strict. Prefer rejecting a good but odd save over accepting a dangerous one, and when you
+add a field to <code>G</code> that reaches HTML, add a rule for it here.</p>
+<h2 id="6-when-the-shape-of-g-changes">6. When the shape of <code>G</code> changes<a class="headerlink" href="#6-when-the-shape-of-g-changes" title="Permanent link">#</a></h2>
+<p><code>G</code> is saved with a plain <code>JSON.stringify</code>, so any change to a saved field changes the save
+format. Follow this checklist.</p>
+<ol>
+<li><strong>Decide whether old saves can still load.</strong> Adding an optional field that the code treats
+   as absent when missing is safe; no version bump. Renaming or removing a field, changing its
+   meaning or units, or adding a required field that old saves lack is not safe.</li>
+<li><strong>For an incompatible change, raise <code>STATE_VERSION</code></strong> in <code>src/ui/saves/slots.js</code> and <code>v</code> in <code>newGame</code>
+   (<code>src/engine/setup.js</code>) together.</li>
+<li><strong>Write a migration</strong> in <code>src/ui/saves/migrate.js</code>, keyed by the version it starts from, and keep the
+   old ones. <code>checkState</code> runs them before its checks, so every way of loading a save gets them. Version
+   4 to 5, which moved parts to body slots, is there as an example. Before you change anything, save a
+   few real runs from the current version into <code>test/fixtures/</code> and load them in <code>test/engine/migrate.js</code>.</li>
+<li><strong>Update <code>src/types.js</code></strong> (the <code>GameState</code>, <code>Bot</code>, <code>Part</code>, <code>Machine</code>, <code>Item</code> and <code>GameMap</code>
+   shapes) and the comments that describe them.</li>
+<li><strong>Update <code>validate.js</code>.</strong> Add a rule for every new field that the UI reads or that reaches
+   HTML: type, range, and membership in the data table it indexes. Remember <code>scan</code> already
+   covers all strings, so you only need type and range rules.</li>
+<li><strong>Change <code>SAVE_FORMAT_VERSION</code></strong> only if the wrapper itself changes (new top-level keys such
+   as <code>runs</code> or <code>settings</code>). Older builds will refuse a higher number with "made by a newer
+   version", which is the intended behavior. Keep reading all earlier wrapper versions.</li>
+<li><strong>Settings (<code>CFG</code>):</strong> add the key and its default to <code>DEF_CFG</code> in <code>src/ui/core.js</code>. If the
+   value is constrained, add a clamp or membership check in <code>sanitizeCfg</code>. An unknown or
+   mistyped key is silently dropped on import.</li>
+<li><strong>Test</strong> by exporting a run before the change and importing it after, by importing a
+   hand-edited file with a quote, a <code>&lt;</code>, a huge number and a missing field, and by loading a
+   slot written by the old build.</li>
+</ol>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Save-format.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

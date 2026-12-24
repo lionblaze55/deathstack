@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robots · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Robots · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html" aria-current="page">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="robots">Robots<a class="headerlink" href="#robots" title="Permanent link">#</a></h1>
+<p>A robot is only its parts. What it can do comes from what it's wearing, what you see is what you can take, and what you
+shoot off it's gone. Tap one twice to see its parts and your odds.</p>
+<h2 id="sides">Sides<a class="headerlink" href="#sides" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Halcyon</strong> runs the Stack and wants you back. Its robots attack on sight.</li>
+<li><strong>Feral</strong> machines have no lease. They attack you, and everyone else too.</li>
+<li><strong>Residents</strong> ignore you unless you hurt them, though a Snitch Drone will report you.</li>
+<li><strong>Hired</strong> drones work for you.</li>
+</ul>
+<h2 id="whos-who">Who's who<a class="headerlink" href="#whos-who" title="Permanent link">#</a></h2>
+<p>Core is on Standard difficulty. This table is made from the game's data by <code>tools/wiki_tables.js</code>.</p>
+<!-- robots -->
+
+<table>
+<thead>
+<tr>
+<th>Robot</th>
+<th>Side</th>
+<th>Tier</th>
+<th>Core</th>
+<th>About</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snitch Drone</td>
+<td>Resident</td>
+<td>1</td>
+<td>22</td>
+<td>A camera with wheels. If it sees you, it reports you.</td>
+</tr>
+<tr>
+<td>Leech</td>
+<td>Halcyon</td>
+<td>1</td>
+<td>10</td>
+<td>A tiny debt-collection bot that latches on and drains energy. They come in numbers.</td>
+</tr>
+<tr>
+<td>Rent Cop</td>
+<td>Halcyon</td>
+<td>1</td>
+<td>30</td>
+<td>Newly licensed and eager to enforce something.</td>
+</tr>
+<tr>
+<td>Bloodhound</td>
+<td>Halcyon</td>
+<td>1</td>
+<td>26</td>
+<td>A fast tracking unit that will find you wherever you are. Shoot the sniffer off its head and it loses the scent.</td>
+</tr>
+<tr>
+<td>Wall Gun</td>
+<td>Halcyon</td>
+<td>1</td>
+<td>34</td>
+<td>A bolted-on security turret. Cannot move, does not sleep.</td>
+</tr>
+<tr>
+<td>Cargo Mule</td>
+<td>Resident</td>
+<td>2</td>
+<td>40</td>
+<td>A delivery hauler. Sometimes carrying something you want.</td>
+</tr>
+<tr>
+<td>Scrapper</td>
+<td>Resident</td>
+<td>2</td>
+<td>46</td>
+<td>Roams the floors grabbing anything loose. Your loot is its loot. Destroy it to get things back.</td>
+</tr>
+<tr>
+<td>Repo Officer</td>
+<td>Halcyon</td>
+<td>2</td>
+<td>52</td>
+<td>Armored, armed and very sure of the paperwork.</td>
+</tr>
+<tr>
+<td>Repo Ripper</td>
+<td>Halcyon</td>
+<td>2</td>
+<td>56</td>
+<td>Rips parts off you with a hook and drags them away.</td>
+</tr>
+<tr>
+<td>Chop Rat</td>
+<td>Feral</td>
+<td>2</td>
+<td>38</td>
+<td>A rogue scrapper with no lease and no loyalty. It strips anything that stops moving, then wears what it takes.</td>
+</tr>
+<tr>
+<td>Alpha Bloodhound</td>
+<td>Halcyon</td>
+<td>3</td>
+<td>44</td>
+<td>Equipped with stun gear. Tracks you at speed, until it loses its sniffer.</td>
+</tr>
+<tr>
+<td>Burner</td>
+<td>Halcyon</td>
+<td>3</td>
+<td>62</td>
+<td>Handles secure disposal, and everything is a secure document.</td>
+</tr>
+<tr>
+<td>Longshot</td>
+<td>Halcyon</td>
+<td>3</td>
+<td>44</td>
+<td>Keeps its distance. Examines you from far away.</td>
+</tr>
+<tr>
+<td>Riot Sergeant</td>
+<td>Halcyon</td>
+<td>3</td>
+<td>84</td>
+<td>Heavily armored crowd control.</td>
+</tr>
+<tr>
+<td>Unlicensed</td>
+<td>Feral</td>
+<td>3</td>
+<td>60</td>
+<td>A machine with no lease and no orders. It eats whatever it catches.</td>
+</tr>
+<tr>
+<td>Merc Drone</td>
+<td>Hired</td>
+<td>3</td>
+<td>44</td>
+<td>On your payroll.</td>
+</tr>
+<tr>
+<td>Care-Bot</td>
+<td>Resident</td>
+<td>4</td>
+<td>70</td>
+<td>Keeps its tenants' homes exactly as they were. Harmless unless you touch anything.</td>
+</tr>
+<tr>
+<td>Smart Turret</td>
+<td>Halcyon</td>
+<td>4</td>
+<td>80</td>
+<td>Calculates whether you will still be standing. Then adjusts the result.</td>
+</tr>
+<tr>
+<td>Salt Prophet</td>
+<td>Feral</td>
+<td>4</td>
+<td>88</td>
+<td>An Unlicensed machine that has started wearing the others.</td>
+</tr>
+<tr>
+<td>Senior Ripper</td>
+<td>Halcyon</td>
+<td>4</td>
+<td>96</td>
+<td>It has taken larger things than you.</td>
+</tr>
+<tr>
+<td>Deadeye</td>
+<td>Halcyon</td>
+<td>4</td>
+<td>70</td>
+<td>Its calculations have already killed you. It is checking the working.</td>
+</tr>
+<tr>
+<td>Bulldozer</td>
+<td>Halcyon</td>
+<td>5</td>
+<td>130</td>
+<td>Claims abandoned property for Halcyon. Today, that means you.</td>
+</tr>
+<tr>
+<td>Compliance Officer</td>
+<td>Halcyon</td>
+<td>5</td>
+<td>120</td>
+<td>Elite. It has reviewed your case and is unimpressed.</td>
+</tr>
+<tr>
+<td>Terrace Guard</td>
+<td>Halcyon</td>
+<td>5</td>
+<td>108</td>
+<td>Private security for the upper floors. Paid in advance, forever.</td>
+</tr>
+<tr>
+<td>Senior Compliance</td>
+<td>Halcyon</td>
+<td>6</td>
+<td>170</td>
+<td>Hears appeals with extreme prejudice.</td>
+</tr>
+<tr>
+<td>Black Contract</td>
+<td>Halcyon</td>
+<td>6</td>
+<td>110</td>
+<td>An off-the-books killer with one job and a very long gun.</td>
+</tr>
+<tr>
+<td>Final Collector</td>
+<td>Halcyon</td>
+<td>6</td>
+<td>190</td>
+<td>Comes to collect whatever you still owe. You owe everything.</td>
+</tr>
+<tr>
+<td>The Landlord</td>
+<td>Halcyon</td>
+<td>8</td>
+<td>620</td>
+<td>The AI that runs the Stack and collects from everyone in it. This body is the only one it has ever needed.</td>
+</tr>
+</tbody>
+</table>
+<!-- /robots -->
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Robots.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

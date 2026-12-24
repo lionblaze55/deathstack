@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to play · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="How to play · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html" aria-current="page">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="how-to-play">How to play<a class="headerlink" href="#how-to-play" title="Permanent link">#</a></h1>
+<p>The same rules are in the game under <strong>DATA</strong>, then the manual.</p>
+<h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dial</td>
+<td>Tap a wedge to step, hold to keep walking, slide to steer, flick out from the center to sprint</td>
+</tr>
+<tr>
+<td>Dial center</td>
+<td>Changes with what you can do: TAKE, USE, ASCEND or WAIT. Hold it to rest</td>
+</tr>
+<tr>
+<td>Trigger</td>
+<td>Fires every weapon that is switched on. Hold it to see how the odds were worked out, slide across it to change target</td>
+</tr>
+<tr>
+<td>Weapon tabs</td>
+<td>Tap to switch a weapon on or off</td>
+</tr>
+<tr>
+<td>LETHAL / DISABLE</td>
+<td>Whether a beaten robot is destroyed or goes offline so you can take it apart</td>
+</tr>
+<tr>
+<td>AIM</td>
+<td>Calls a shot at the core, head, torso, arms or legs, for a lower chance to hit</td>
+</tr>
+<tr>
+<td>Map</td>
+<td>Tap an enemy to lock on and again to inspect it. Tap a tile twice to walk there. Pinch to zoom, drag to look around</td>
+</tr>
+</tbody>
+</table>
+<p>On a keyboard: arrow keys or numpad to move, <code>F</code> fire, <code>X</code> lethal or disable, <code>Tab</code> next target, <code>.</code> wait, <code>G</code> or
+<code>Enter</code> for the dial center, <code>R</code> rig, <code>I</code> bag, <code>M</code> map, <code>Shift+L</code> log, <code>C</code> data, <code>V</code> music.</p>
+<h2 id="the-four-numbers">The four numbers<a class="headerlink" href="#the-four-numbers" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Core.</strong> Your life. Only repair bays and emergency welds bring it back.</li>
+<li><strong>Energy.</strong> Weapons, some drives and most gear use it. Power parts make it. If you run out, most gear stops working.</li>
+<li><strong>Scrap.</strong> Ammo for guns and launchers, and what building and repairs cost.</li>
+<li><strong>Heat.</strong> Past 100 you aim worse. Past 150 your parts burn. Past 220 your core does too.</li>
+</ul>
+<h2 id="parts">Parts<a class="headerlink" href="#parts" title="Permanent link">#</a></h2>
+<p>Every part goes on your head, torso, arms or legs, and each has its own slots. A shot lands on one part of the body, then
+on something attached there. <a href="Parts.html">Parts and body slots</a> has the details.</p>
+<p>Drives give <em>support</em>. If your parts weigh more than your support, you slow down.</p>
+<h2 id="taking-robots-apart">Taking robots apart<a class="headerlink" href="#taking-robots-apart" title="Permanent link">#</a></h2>
+<p>A destroyed robot drops some of its parts, damaged. A disabled one can be gutted: you choose which parts to pull, and
+they come out in the condition they were in. Disabling costs 8 points of hit chance, each part takes time, and the robot
+reboots after about 80 turns unless you pull its power part.</p>
+<h2 id="the-bench">The bench<a class="headerlink" href="#the-bench" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Strip</strong> any part in your bag, under you or next to you for scrap, even with a full bag.</li>
+<li><strong>Kitbash</strong> 2 to 5 old parts for a chance at one a tier better. The parts are used up either way. More parts, matching
+  parts and a fabricator beside you all help.</li>
+<li><strong>Repair</strong> in the field costs scrap and permanently lowers the part's maximum. A repair bay doesn't.</li>
+</ul>
+<h2 id="being-wanted">Being wanted<a class="headerlink" href="#being-wanted" title="Permanent link">#</a></h2>
+<p>Fighting, being reported and failed hacks raise your wanted level. Past 30, repo crews come looking. It falls while you
+stay quiet, and rises if you stay on one level too long.</p>
+<p>Robots with dim, half-closed eyes haven't noticed you. Red eyes mean they're hunting you.</p>
+<h2 id="losing-a-fight">Losing a fight<a class="headerlink" href="#losing-a-fight" title="Permanent link">#</a></h2>
+<p>Chop Rats strip about half your parts and some scrap, and you wake up somewhere else with a damaged core and something to
+shoot with. The rats wear what they took, and your map tracks them for 150 turns. Catch them and you get it all back.</p>
+<p>With <strong>Permadeath</strong>, chosen when you start, the run ends instead and scores 1.5 times as much.</p>
+<h2 id="going-up">Going up<a class="headerlink" href="#going-up" title="Permanent link">#</a></h2>
+<p>Each lift gives you two more slots, a choice of firmware and a stronger core.</p>
+<h2 id="the-end">The end<a class="headerlink" href="#the-end" title="Permanent link">#</a></h2>
+<p>The last level holds the Landlord and the console you came for. Which endings you're offered depends on what you
+found and what you did on the way.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/How-to-play.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintainer notes · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Maintainer notes · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html" aria-current="page">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="maintainer-notes">Maintainer notes<a class="headerlink" href="#maintainer-notes" title="Permanent link">#</a></h1>
+<p>Things worth knowing before you change something, found while working on the code.</p>
+<h2 id="odd-but-left-alone">Odd, but left alone<a class="headerlink" href="#odd-but-left-alone" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine/ai.js</code>, <code>botFire</code>; <code>engine/actions.js</code>, <code>attackBot</code></td>
+<td>With a melee weapon and a target next to them, robots and the player always use it, even with guns switched on.</td>
+</tr>
+<tr>
+<td><code>engine/bots.js</code>, <code>hostile</code></td>
+<td><code>hostile(civil, feral)</code> is false but <code>hostile(feral, civil)</code> is true, so the order of the arguments matters. Residents don't fight back against ferals.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="traps">Traps<a class="headerlink" href="#traps" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>The state version is in two places:</strong> <code>STATE_VERSION</code> in <code>ui/saves/slots.js</code> and <code>v</code> in <code>newGame</code> in
+  <code>engine/setup.js</code>. Change them together, and add a migration.</li>
+<li><strong>A double quote or <code>&lt;</code> in a saved name makes that save invalid.</strong> <code>scan()</code> in <code>ui/saves/validate.js</code> rejects them. Part
+  names, robot names, stranger names and <code>prov</code> strings are all saved.</li>
+<li><strong>Part numbers are copied when a part is created.</strong> Rebalancing a table doesn't reach parts in existing saves, and
+  <code>makePart</code> multiplies <code>integ</code> by 1.5, so players see 1.5 times the number in <code>data/parts.js</code>.</li>
+<li><strong>Changing a part's slot needs a migration.</strong> Saves hold the slot, and the validator compares it with the table.</li>
+<li><strong>Some ids are named directly in code.</strong> Deleting them breaks the game. The lists are in the headers of <code>data/parts.js</code>
+  and <code>data/robots.js</code>.</li>
+<li><strong>Firmware and hard terms do nothing by themselves.</strong> Each id is checked by name through <code>has('id')</code> or <code>clause('id')</code>,
+  so a new table row needs engine code too.</li>
+<li><strong>Level content is tied to level index.</strong> <code>SQUADS</code>, <code>HUNT_SQUADS</code>, <code>DOCS</code> and <code>ENCOUNTERS</code> use it, and a level index with
+  no squad crashes <code>populate()</code>. Music tracks <code>l0</code> to <code>l7</code> must also cover every level, or <code>Music.tick</code> throws.</li>
+<li><strong>Handlers valid only while a sheet is open.</strong> Several <code>ACT.*</code> handlers in <code>ui/sheets/item.js</code> and
+  <code>ui/sheets/machines.js</code>, such as <code>itAttach</code>, <code>hack</code> and <code>cool</code>, are assigned inside <code>open*</code> and close over one part or
+  machine.</li>
+<li><strong>Sheets are drawn above full screens,</strong> so that the update popup can show on the title screen. <code>showScreen</code> closes any
+  open sheet first.</li>
+<li><strong>Some engine actions trust the UI.</strong> <code>ratifyFirm</code>, <code>ratifySlot</code> and some <code>runEncounter</code> cases don't check their input
+  again.</li>
+<li><strong>The sprite cache key must list every spec field.</strong> If <code>paintRobot</code> starts reading a new field, add it to <code>spriteKey</code>,
+  or two different looks will share one image.</li>
+<li><strong><code>--dial</code> in the stylesheet is overridden.</strong> <code>applyCfg()</code> sets it inline, so the <code>tokens.css</code> default and the
+  <code>responsive.css</code> overrides don't apply once the script runs.</li>
+<li><strong>Tutorial progress is keyed by step id</strong> in <code>CFG.seen</code>. Renaming a step shows it again to existing players.</li>
+<li><strong>The manual repeats numbers by hand.</strong> <code>manualHTML</code> in <code>ui/sheets/data.js</code> quotes heat thresholds, reboot time and more,
+  as does <a href="How-to-play.html">How to play</a>. Update both if the rules change.</li>
+<li><strong>The updater calls the page by name.</strong> <code>UpdateBridge.kt</code> calls <code>Updates.onChecked</code> and the other <code>on*</code> functions in
+  <code>ui/updates.js</code>, so renaming one side alone breaks updates without an error.</li>
+</ul>
+<h2 id="not-used-by-anything">Not used by anything<a class="headerlink" href="#not-used-by-anything" title="Permanent link">#</a></h2>
+<p><code>DRIVE_INFO.noise</code>, <code>AFFIXES.worn.minTier</code>, <code>G.flags.droneDepthOld</code> and <code>doorsGiven</code> are never read. The <code>.rowicon</code>,
+<code>.pick</code> and <code>.strip-more</code> styles are never rendered. They can all go.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Maintainer-notes.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

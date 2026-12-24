@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding content · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Adding content · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html" aria-current="page">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="adding-content">Adding content<a class="headerlink" href="#adding-content" title="Permanent link">#</a></h1>
+<p>How to add or tune the game's content: parts, affixes, refits, robots, squads,
+levels, frames, firmware, hard terms, data shards, encounters and endings. All of it lives in the
+tables in <code>src/data/</code>. Each section says where the table is, which fields matter, how the engine
+actually reads them, what else must change alongside, and a small real example taken from the
+current tables.</p>
+<p>Everything here was checked against the code in <code>src/engine/</code>, <code>src/art/</code>, <code>src/render/</code> and
+<code>src/ui/</code>. Names on screen and names in the code differ in places (a frame is <code>chassis</code>, a hard
+term is a <code>clause</code>, a level is a <code>strata</code> row and a <code>depth</code>). See
+<a href="Glossary.html">Glossary.md</a>. Field-by-field references are in the comments at the head of each data
+file; this guide explains how to use them.</p>
+<h2 id="0-rules-that-apply-to-every-table">0. Rules that apply to every table<a class="headerlink" href="#0-rules-that-apply-to-every-table" title="Permanent link">#</a></h2>
+<p><strong>All data files are plain globals.</strong> <code>src/manifest.json</code> lists them first (reference, parts,
+affixes, robots, levels, run-setup, story), then the engine. There are no imports. A table you add
+must be a top-level <code>const</code> in a file the manifest already lists, or in a new file you add to the
+manifest's <code>engine</code> list before the code that uses it.</p>
+<p><strong>Saved games store ids, and the validator checks them.</strong> A run save is the JSON of <code>G</code>. It holds
+part ids, robot kinds, shard ids, firmware ids, hard term ids and so on, and
+<code>src/ui/saves/validate.js</code> rejects a save that names an id missing from the table:</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Saved as</th>
+<th>Checked in <code>checkState</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PART_DEFS</code></td>
+<td><code>part.id</code>, <code>G.schem</code></td>
+<td><code>checkPart</code>, and every id in <code>G.schem</code></td>
+</tr>
+<tr>
+<td><code>AFFIXES</code></td>
+<td><code>part.affix</code>, <code>part.refit</code></td>
+<td><code>checkPart</code></td>
+</tr>
+<tr>
+<td><code>BOTS</code></td>
+<td><code>bot.kind</code></td>
+<td>the robot loop</td>
+</tr>
+<tr>
+<td><code>STRATA</code></td>
+<td><code>G.depth</code> (an index)</td>
+<td><code>depth &lt; STRATA.length</code></td>
+</tr>
+<tr>
+<td><code>CHASSIS</code>, <code>DIFFICULTY</code></td>
+<td><code>G.chassis</code>, <code>G.difficulty</code></td>
+<td>before the lists</td>
+</tr>
+<tr>
+<td><code>FIRMWARE</code>, <code>CLAUSES</code>, <code>DOCS</code></td>
+<td><code>G.fw</code>, <code>G.clauses</code>, <code>G.docs</code></td>
+<td>the list loop</td>
+</tr>
+<tr>
+<td><code>DENSITY</code>, <code>GO_DOWN</code></td>
+<td><code>G.density</code>, <code>G.mode</code></td>
+<td>settings checks</td>
+</tr>
+<tr>
+<td><code>ENCOUNTERS</code>, <code>DOCS</code></td>
+<td>a stranger's <code>enc</code>; a terminal's <code>doc</code>, <code>doc2</code></td>
+<td><code>checkMachine</code></td>
+</tr>
+</tbody>
+</table>
+<p>So: <strong>adding</strong> a row never breaks a save. <strong>Renaming or deleting</strong> a row makes every save that
+contains it unloadable ("it lists a part this version does not have"). Keep the old id, or bump
+<code>STATE_VERSION</code> and add a migration that swaps it for something else (see
+<a href="Save-format.html">Save format</a>, section 6). Also: <code>checkPart</code> compares a saved part's <code>slot</code>, <code>kind</code>,
+<code>dt</code>, <code>ptype</code> and <code>wclass</code> with its definition, so do not change those on a part that has shipped.</p>
+<p><strong>Saved strings are scanned.</strong> <code>scan()</code> in <code>validate.js</code> rejects any saved string that contains <code>&lt;</code>
+or a double quote (except under a key called <code>text</code>), or is longer than 2000 characters. Part
+<code>name</code>, robot <code>name</code>, a stranger's <code>name</code> and the provenance (<code>prov</code>) strings you pass to <code>makePart</code>
+are all saved, so do not use <code>"</code> or <code>&lt;</code> in them. An apostrophe is fine (<code>Founder's Reactor</code>).
+Descriptions (<code>text</code> on parts, <code>desc</code> on robots, all story text) are not saved, so they are free.
+Colors that get saved (robot <code>c</code>, player colors) must match <code>#rrggbb</code>.</p>
+<p><strong>Numbers are copied, not referenced.</strong> <code>makePart</code> copies a part definition into the live part, so
+rebalancing a part only affects parts created afterwards. Parts already on the map or in a save keep
+their old numbers. That is usually what you want, but it means a quick test of a rebalance needs a
+new run.</p>
+<p><strong>Some ids are used by name in the engine.</strong> Do not delete or repurpose these. The lists are in the
+header comments of <code>src/data/parts.js</code> and <code>src/data/robots.js</code>; in short: the starter parts
+(<code>cell_dead</code>, <code>leg_serv</code>, <code>rivet</code>, <code>hs_vent</code>, <code>pl_tin</code>), the Leech Mouth (<code>leech</code>), the Landlord's
+weapon (<code>gaze</code>), the Landlord and his summons (<code>magistrate</code>, <code>tipstaff</code>, <code>lien</code>, <code>arb1</code>), the
+turrets (<code>sentry1</code>, <code>sentry2</code>), the ally (<code>retainer</code>), the thief (<code>chop</code>) and the civilians
+(<code>docket</code>, <code>porter</code>, <code>collect</code>).</p>
+<p><strong>Tools.</strong> After a change, run <code>python3 build.py</code> (or <code>npm run build</code>) to rebuild <code>dist/index.html</code>, then
+<code>node test/engine/sim.js 20</code> to have a bot play 20 runs and print balance numbers (depth reached,
+kills, average part tier per level). <code>npm test</code> runs everything (see <a href="Building-and-testing.html">Building-and-testing.md</a>).
+<code>npm run format</code> runs prettier. Because randomness is seeded, any change to a data table changes
+what a given seed generates, so fixed-seed fingerprints will differ after a balance change.</p>
+<hr />
+<h2 id="1-a-part-srcdatapartsjs">1. A part (<code>src/data/parts.js</code>)<a class="headerlink" href="#1-a-part-srcdatapartsjs" title="Permanent link">#</a></h2>
+<p>A part is declared with one of four row helpers: <code>P</code> (power), <code>D</code> (drive), <code>U</code> (gear), <code>W</code> (weapon).
+The helper fills in the defaults and registers it in <code>PART_DEFS</code>.</p>
+<h3 id="fields-that-matter">Fields that matter<a class="headerlink" href="#fields-that-matter" title="Permanent link">#</a></h3>
+<p>Every part: <code>id</code> (unique, saved), <code>name</code>, <code>tier</code> (1 to 8), <code>slot</code>, <code>mass</code>, <code>integ</code>, <code>bulk</code>, <code>text</code>.</p>
+<ul>
+<li><code>slot</code> is where it goes on the body: <code>head</code>, <code>torso</code>, <code>arms</code> or <code>legs</code>. Power parts are always torso,
+  drives legs and weapons arms, so only gear names a slot. It decides what the part competes with for
+  room, and which hits can reach it.</li>
+<li>
+<p><code>kind</code> is what it does: <code>power</code>, <code>drive</code>, <code>gear</code> or <code>weapon</code>. The helper sets it.</p>
+</li>
+<li>
+<p><code>tier</code> controls everything about availability: floor loot and enemy-carried parts are drawn from
+  tiers <code>target-2</code> to <code>target+1</code>, where the target is usually <code>depth + 1</code> for floor loot (see
+  <code>randomPartId</code> in <code>engine/parts.js</code>, which weights the exact tier 8, one away 4 and two away 1.5); terminal schematics come from the window
+  <code>tier-2</code> to <code>tier</code> where <code>tier = min(8, depth + 2)</code> (<code>addSchematic</code> in <code>engine/machines.js</code>);
+  kitbash picks results by tier (<code>kitbashResultId</code> in <code>engine/kitbash.js</code>); and the Fabricator price
+  is <code>18 + 3*tier^2 + 3*tier</code> scrap (<code>fabCost</code>, reduced 30% for the Chop Shop frame).</p>
+</li>
+<li><code>integ</code> is multiplied by 1.5 in <code>makePart</code> after any affix. A def with <code>integ: 40</code> makes a part
+  with 60 integrity.</li>
+<li><code>bulk</code> is the weight when a hit chooses between the parts on one body slot. In the torso the core
+  takes part too, with 130, or 30 for the player (<code>pickHitPart</code> in <code>engine/combat.js</code>). How often each
+  body slot is hit is <code>hit</code> and <code>hitYou</code> in <code>SLOT_INFO</code>. Power and drive helpers compute bulk from
+  mass; gear defaults to 18; weapons to 24.</li>
+<li><code>mass</code> versus the drives' <code>sup</code> decides speed. If total mass is above total support the frame
+  slows down (<code>derive</code> in <code>engine/stats.js</code>).</li>
+</ul>
+<p>Power (<code>P(id, name, tier, gen, cap, heat, mass, integ, text)</code>): <code>gen</code> energy per turn, <code>cap</code> energy
+storage, <code>heat</code> heat per turn.</p>
+<p>Drive (<code>D(id, name, tier, ptype, time, sup, me, mh, mass, integ, text)</code>): <code>ptype</code> is a key of
+<code>DRIVE_INFO</code>; <code>time</code> is ticks per step (100 is a normal speed, lower is faster); <code>sup</code> support; <code>me</code>
+and <code>mh</code> are energy and heat per step. Only the best drive type on a frame runs; others sit idle.</p>
+<p>Gear (<code>U(id, name, tier, slot, stats, mass, integ, text, bulk)</code>): <code>stats</code> is an object of the keys
+listed in the comment above <code>U</code> in <code>parts.js</code> (<code>armor</code>, <code>res</code>, <code>diss</code>, <code>upE</code>, <code>acc</code>, <code>scan</code>, <code>sight</code>,
+<code>inv</code>, <code>scrapCap</code>, <code>eCap</code>, <code>hack</code>, <code>stealth</code>, <code>repair</code>, <code>coreRepair</code>, <code>evade</code>, <code>shield</code>, <code>recoilRed</code>,
+<code>dmgMul</code>, <code>meleeMul</code>, <code>fireTime</code>, <code>craft</code>, <code>salvage</code>, <code>droneBay</code>, <code>coreAim</code>). A key that <code>derive</code>
+does not know about does nothing. Plates use <code>armor: 1</code> and a large <code>bulk</code>.</p>
+<p>Weapon (<code>W(id, name, tier, wclass, dt, [min, max], overrides, text)</code>): see the defaults in the comment
+above <code>W</code>. <code>e</code> and <code>m</code> are energy and scrap per volley, <code>h</code> heat per volley, <code>rec</code> recoil, <code>shots</code>
+projectiles, <code>blast</code> explosion radius, <code>pen</code> extra targets pierced, <code>crit</code> percent chance to sever
+(only KI and SL damage can sever).</p>
+<h3 id="example-a-real-weapon">Example: a real weapon<a class="headerlink" href="#example-a-real-weapon" title="Permanent link">#</a></h3>
+<pre><code class="language-js">W('slug', 'Slug Thrower', 3, BAL, 'KI', [13, 25],
+  { range: 9, e: 3, m: 2, h: 5, rec: 3, crit: 9, mass: 3, integ: 34 },
+  'One heavy slug with a lot of opinions.');
+</code></pre>
+<p>A tier 3 ballistic weapon, one projectile of 13 to 25 Kinetic damage, 9 tiles of range, costing 3
+energy and 2 scrap per shot, 5 heat, recoil 3 (a heavy kick that spoils the aim of other weapons in
+the same volley), a 9% chance, each time a hit lands on a part (not the core), to sever it, mass 3, 34 base integrity (51 in play).</p>
+<h3 id="example-real-gear-power-and-drive">Example: real gear, power and drive<a class="headerlink" href="#example-real-gear-power-and-drive" title="Permanent link">#</a></h3>
+<pre><code class="language-js">U('hs_sink', 'Heat Sink', 2, 'torso', { diss: 11 }, 2, 22, 'A dense block of copper that helps a lot.');
+P('drum_fiss', 'Fission Drum', 3, 13, 30, 5, 5, 42, 'Runs hot and does not apologize.');
+D('hv_lift', 'Lift Skirt', 3, 'hover', 70, 4, 3, 2, 2, 22,
+  'A hover skirt from a noodle delivery rig. Silent on wet concrete.');
+</code></pre>
+<h3 id="to-add-a-part">To add a part<a class="headerlink" href="#to-add-a-part" title="Permanent link">#</a></h3>
+<ol>
+<li>Add one row in the right section of <code>parts.js</code> with a new id (letters, digits and underscores).</li>
+<li>That is all the code needed. The part automatically joins random loot, enemy loadouts if you
+   reference it, schematics, kitbash results and the Fabricator list. The icon comes from the kind
+   and type: power parts share one icon, drives use their <code>ptype</code>, weapons their <code>wclass</code>, other
+   parts <code>armor</code> (if <code>armor</code> is set) or <code>chip</code> (<code>partIconName</code> in <code>art/icons.js</code>).</li>
+<li>If you want an enemy or a frame to use it, add the id to the <code>parts</code> list in <code>robots.js</code> or
+   <code>run-setup.js</code>.</li>
+<li>If the part needs a <strong>new</strong> drive type, weapon class or damage type, you also need: a row in
+   <code>DRIVE_INFO</code> or <code>DMG_INFO</code> (<code>reference.js</code>), an icon of that name in <code>ICONS</code> in <code>art/icons.js</code> (an
+   unknown name falls back to <code>chip</code>), sprite drawing for it in <code>art/robot-paint.js</code> (drives are
+   drawn by <code>rig.drive</code>; arms by the code <code>class letter + damage type</code>, from <code>rigFrom</code> in
+   <code>art/robot-sprites.js</code>), and, for a new damage type, behavior in <code>damageBot</code> in
+   <code>engine/combat.js</code>. Drive evasion comes from <code>DRIVE_INFO[ptype].evade</code> in <code>derive</code>.</li>
+<li>For a new <code>nodrop</code> part (a limb that can never be taken), set <code>nodrop: 1</code> in the overrides, as the
+   Leech Mouth does.</li>
+</ol>
+<h3 id="to-balance-a-part">To balance a part<a class="headerlink" href="#to-balance-a-part" title="Permanent link">#</a></h3>
+<p>Change numbers in the row. Things to keep in proportion:</p>
+<ul>
+<li>Energy: net energy per turn is generation minus gear upkeep (<code>upE</code>), and movement and weapons
+  spend more. A frame with negative net power browns out and its sensors, hacking, repair and
+  shields stop (<code>worldTick</code> in <code>engine/time.js</code>, the <code>noBrown</code> checks in <code>derive</code>).</li>
+<li>Heat: parts add heat, <code>diss</code> removes it. Above 150 heat parts take damage, above 220 the core does.</li>
+<li>Speed: <code>time</code> of a drive and the mass-over-support penalty <code>1 + 0.55 * (mass - sup) / sup</code>.</li>
+<li>Damage: the weapon's <code>dmg</code> is multiplied by <code>dmgMul</code>, a flat 1.25 for the player's ranged weapons,
+  enemy <code>DIFFICULTY.eDmg</code>, resistances and so on (<code>damageBot</code>).</li>
+<li>Price: the Fabricator price follows the tier. If you make a part much stronger, raise its tier.</li>
+</ul>
+<p>Then rebuild and run <code>node test/engine/sim.js 20</code> and look at depth reached and the average part
+tier on arriving at each level.</p>
+<hr />
+<h2 id="2-an-affix-srcdataaffixesjs-affixes">2. An affix (<code>src/data/affixes.js</code>, <code>AFFIXES</code>)<a class="headerlink" href="#2-an-affix-srcdataaffixesjs-affixes" title="Permanent link">#</a></h2>
+<p>An affix is a prefix such as Worn or Prototype, and its <code>apply(p)</code> edits a part in place. Parts get
+affixes by random roll (<code>rollAffix</code>: 58% none, otherwise weighted by <code>w</code>), from vaults, from
+kitbash and from some encounters.</p>
+<h3 id="fields-that-matter_1">Fields that matter<a class="headerlink" href="#fields-that-matter_1" title="Permanent link">#</a></h3>
+<ul>
+<li><code>name</code>: the prefix in <code>partName</code>.</li>
+<li><code>w</code>: weight in the random roll. A weight of 0 keeps it effectively out of random loot (it can
+  still be applied by code).</li>
+<li><code>note</code>: shown on the part sheet. Keep it true.</li>
+<li><code>apply(p)</code>: mutate the part. Use the stat names from the part tables (<code>integ</code>, <code>mass</code>, <code>dmg</code>,
+  <code>gen</code>, <code>cap</code>, <code>time</code>, <code>sup</code>, <code>h</code>, <code>heat</code>, <code>mh</code>, <code>e</code>, <code>m</code>, <code>me</code>, <code>upE</code>, and the gear stats). Do not
+  touch <code>max</code>. At creation, <code>makePart</code> applies the affix and then multiplies <code>integ</code> by 1.5 and sets
+  <code>max</code>. On a refit, <code>refit()</code> sets <code>integ</code> to <code>max</code> before calling <code>apply</code> and recomputes <code>max</code>
+  afterwards.</li>
+<li>Flags <code>apply</code> can set that other code reads: <code>faulty</code> (a number: the chance each volley that this
+  weapon does not fire, <code>volley.js</code>).</li>
+</ul>
+<h3 id="example-a-real-affix">Example: a real affix<a class="headerlink" href="#example-a-real-affix" title="Permanent link">#</a></h3>
+<pre><code class="language-js">frugal: {
+  name: 'Frugal',
+  w: 8,
+  note: '-40% running cost.',
+  apply: p =&gt; {
+    if (p.e) p.e = Math.ceil(p.e * 0.6);
+    if (p.m) p.m = Math.ceil(p.m * 0.6);
+    if (p.me) p.me = Math.ceil(p.me * 0.6);
+    if (p.upE) p.upE = Math.floor(p.upE * 0.6);
+  },
+},
+</code></pre>
+<h3 id="to-add-one">To add one<a class="headerlink" href="#to-add-one" title="Permanent link">#</a></h3>
+<p>Add the entry. The id is saved on parts (<code>part.affix</code>), so choose it once. Its name shows up in
+<code>partName</code> everywhere. Nothing else is required. Ids that other files name directly (<code>heirloom</code>,
+<code>proto</code>, <code>tuned</code>, <code>worn</code>, <code>hardened</code>, <code>light</code>, <code>cooled</code>, <code>frugal</code>, <code>faulty</code>) are used by
+<code>engine/kitbash.js</code>, <code>engine/populate.js</code> (the vault loot list) and <code>engine/encounters.js</code>, so do
+not remove those.</p>
+<hr />
+<h2 id="3-a-refit-refits-in-srcdataaffixesjs">3. A refit (<code>REFITS</code> in <code>src/data/affixes.js</code>)<a class="headerlink" href="#3-a-refit-refits-in-srcdataaffixesjs" title="Permanent link">#</a></h2>
+<p>A refit is a purchased upgrade at a Fabricator. It reuses an affix: the refit with id <code>cooled</code> runs
+<code>AFFIXES.cooled.apply</code>.</p>
+<h3 id="fields-that-matter_2">Fields that matter<a class="headerlink" href="#fields-that-matter_2" title="Permanent link">#</a></h3>
+<ul>
+<li><code>id</code>: must be a key of <code>AFFIXES</code>.</li>
+<li><code>name</code>: button label. <code>note</code>: description under it.</li>
+<li><code>kinds</code>: a list of part kinds that may take it, or <code>null</code> for any. This only filters the menu
+  (<code>ui/sheets/machines.js</code> filters <code>REFITS</code> by the part's kind); the engine does not enforce it.</li>
+</ul>
+<p>A part can take <strong>one</strong> refit (<code>refit()</code> returns false if <code>part.refit</code> is set), and it costs
+<code>12 + 8 * tier</code> scrap (<code>refitCost</code> in <code>engine/machines.js</code>).</p>
+<h3 id="example-a-real-refit">Example: a real refit<a class="headerlink" href="#example-a-real-refit" title="Permanent link">#</a></h3>
+<pre><code class="language-js">{ id: 'cooled', name: 'Add cooling', note: '-40% heat', kinds: ['weapon', 'power', 'drive'] },
+</code></pre>
+<h3 id="to-add-one_1">To add one<a class="headerlink" href="#to-add-one_1" title="Permanent link">#</a></h3>
+<ol>
+<li>Make sure an affix with the effect exists (section 2). Reuse it by id.</li>
+<li>Add the row to <code>REFITS</code>. The refit id is saved as <code>part.refit</code>, and the part name shows both the
+   affix and the refit as prefixes, for example "Worn Hardened Rivet Gun" (the refit prefix is
+   <code>AFFIXES[id].name</code>, not the menu button name).</li>
+</ol>
+<hr />
+<h2 id="4-a-robot-srcdatarobotsjs-bots-and-its-sprite">4. A robot (<code>src/data/robots.js</code>, <code>BOTS</code>) and its sprite<a class="headerlink" href="#4-a-robot-srcdatarobotsjs-bots-and-its-sprite" title="Permanent link">#</a></h2>
+<h3 id="fields-that-matter_3">Fields that matter<a class="headerlink" href="#fields-that-matter_3" title="Permanent link">#</a></h3>
+<ul>
+<li><code>name</code>, <code>desc</code>: shown to the player. <code>g</code>: a one-letter marker for scanner blips. <code>c</code>: hex color.</li>
+<li><code>fac</code>: <code>civil</code>, <code>estate</code>, <code>feral</code> or <code>ally</code>. It decides who attacks whom (<code>hostile()</code> in
+  <code>engine/bots.js</code>): civil ignores you until attacked, estate and feral attack you, feral also
+  attacks civil, ally fights for you.</li>
+<li><code>ai</code>: the behavior string read by <code>engine/ai.js</code>: <code>worker</code>, <code>collector</code>, <code>swarm</code>, <code>patrol</code>,
+  <code>hunter</code>, <code>melee</code>, <code>sniper</code>, <code>thief</code>, <code>turret</code>, <code>boss</code>, <code>ally</code>. An unknown string falls through to a
+  robot that only waits.</li>
+<li><code>tier</code>: 1 to 8. Base accuracy is <code>tier * 2</code>, kill score is <code>tier * 10</code>, and scrap dropped is 3 to 8
+  plus <code>tier * 3</code>. It is not a difficulty switch by itself.</li>
+<li><code>core</code>: core hit points (multiplied by <code>DIFFICULTY.eCore</code> for non-civil, non-ally robots).</li>
+<li><code>sight</code>: tiles it can see.</li>
+<li><code>parts</code>: part ids. A robot is its parts: its speed, damage, armor and loot all come from this
+  list. Each part is created at full integrity with no affix. When it dies each part drops with a
+  42% chance plus your salvage bonus (<code>killBot</code> in <code>engine/combat.js</code>), so this list is the loot.</li>
+<li>Flags: <code>immobile</code>, <code>boss</code>, <code>reports</code> (reports the player and raises Exposure), <code>carries</code> (spawns
+  holding a random part).</li>
+</ul>
+<h3 id="example-a-real-robot">Example: a real robot<a class="headerlink" href="#example-a-real-robot" title="Permanent link">#</a></h3>
+<pre><code class="language-js">bail1: {
+  name: 'Rent Cop', g: 'b', c: '#d8884e',
+  fac: 'estate', ai: 'patrol', tier: 1, core: 30, sight: 8,
+  parts: ['cell_dead', 'leg_serv', 'rivet'],
+  desc: 'Newly licensed and eager to enforce something.',
+},
+</code></pre>
+<h3 id="to-add-one_2">To add one<a class="headerlink" href="#to-add-one_2" title="Permanent link">#</a></h3>
+<ol>
+<li>Add the row to <code>BOTS</code>. Pick a new id; it is saved on every robot of that kind.</li>
+<li>Add its sprite to <code>BOT_ART</code> in <code>src/art/robot-sprites.js</code>: <code>{ body: 'hum', eye: 'visor' }</code>. Valid
+   bodies are the keys of <code>BODIES</code> in <code>src/art/robot-paint.js</code> (<code>hum</code>, <code>brute</code>, <code>tall</code>, <code>drone</code>, <code>box</code>,
+   <code>skull</code>, <code>nurse</code>, <code>bug</code>, <code>hound</code>, <code>turret</code>, <code>tank</code>, <code>crown</code>); eyes are <code>twin</code>, <code>visor</code>, <code>mono</code>,
+   <code>grin</code>. Without an entry the robot gets <code>hum</code> with <code>twin</code> eyes. The sprite also shows its drive
+   and weapons automatically from its parts (<code>rigFrom</code>).</li>
+<li>Put it in play: add it to a squad (section 5), to <code>HUNT_SQUADS</code>, or spawn it from code. A robot
+   in no table never appears.</li>
+<li>Civilians are not placed by <code>SQUADS</code>. <code>populate()</code> builds a civilian pool from <code>docket</code>, <code>porter</code>
+   and <code>collect</code> (and level 0 doubles <code>docket</code>), or, if the level has <code>civType</code>, uses that robot
+   for two thirds of the pool. To add a new civilian type, set <code>civType</code> on a level or edit that
+   pool in <code>populate.js</code>.</li>
+<li>The DATA tab's Robots list and the robot sheet need nothing extra.</li>
+</ol>
+<h3 id="to-balance-one">To balance one<a class="headerlink" href="#to-balance-one" title="Permanent link">#</a></h3>
+<p>Edit <code>core</code>, <code>tier</code> and the part list. Heavier armor parts (<code>pl_*</code>) raise survivability and the
+number of hits needed; a bigger power part raises the energy it can spend on weapons; drive <code>time</code>
+sets how fast it chases. Check the result with <code>node test/engine/sim.js 20</code> ("killers" shows who
+ends runs).</p>
+<hr />
+<h2 id="5-a-squad-squads-and-hunt_squads-in-srcdatarobotsjs">5. A squad (<code>SQUADS</code> and <code>HUNT_SQUADS</code> in <code>src/data/robots.js</code>)<a class="headerlink" href="#5-a-squad-squads-and-hunt_squads-in-srcdatarobotsjs" title="Permanent link">#</a></h2>
+<h3 id="level-squads">Level squads<a class="headerlink" href="#level-squads" title="Permanent link">#</a></h3>
+<pre><code class="language-js">[4, 1, 3, ['bail2', 'bail1', 'bail1']],
+</code></pre>
+<p>Row = <code>[weight, minDepth, maxDepth, members]</code>. Depth is the level index (0 is L-01, 7 is L-08), both
+ends included. <code>populate()</code> draws <code>STRATA[depth].squads</code> squads (scaled by difficulty <code>squadMul</code>,
+density <code>mul</code>, minimum 2, plus 30% more with the Crackdown hard term), each time picking one row by
+weight among the rows whose range includes the current depth. The members spawn together within
+about 4 tiles of a random far-from-start floor tile. If there is no room for the whole squad after
+30 tries, that squad is skipped silently.</p>
+<p>To add one: add a row. Keep every depth 0 to 7 covered by at least one row: a depth with no matching row makes
+<code>populate()</code> fail. Members share a squad
+number, so alerting one alerts the rest.</p>
+<h3 id="repo-crews-hunters">Repo crews (hunters)<a class="headerlink" href="#repo-crews-hunters" title="Permanent link">#</a></h3>
+<pre><code class="language-js">[3, 4, ['serv2', 'repo2', 'aud1']],
+</code></pre>
+<p>Row = <code>[minDepth, maxDepth, members]</code>. While Exposure is high, <code>spawnHunters</code> (<code>engine/exposure.js</code>)
+picks a row covering the current level at random and places the crew 18 to 45 steps from the player,
+out of sight, already alerted. The number of live hunters is capped at <code>2 + (depth &gt;&gt; 1)</code>, and how
+often crews come is set by Exposure and by <code>DENSITY.hunt</code> (<code>worldTick</code>).</p>
+<hr />
+<h2 id="6-a-level-srcdatalevelsjs-strata">6. A level (<code>src/data/levels.js</code>, <code>STRATA</code>)<a class="headerlink" href="#6-a-level-srcdatalevelsjs-strata" title="Permanent link">#</a></h2>
+<p>A level is one object in the array; the <strong>index is the level number</strong> and is saved as <code>G.depth</code>.
+Do not insert a level in the middle of a shipped game's list; append before <code>Root</code>, or accept that
+saved depths shift meaning.</p>
+<h3 id="fields-that-matter_4">Fields that matter<a class="headerlink" href="#fields-that-matter_4" title="Permanent link">#</a></h3>
+<p>See the full list in the comment above <code>STRATA</code>. In brief:</p>
+<ul>
+<li><code>gen</code>: <code>rooms</code>, <code>halls</code>, <code>caves</code> or <code>final</code>. Each reads different fields: <code>rooms</code> uses <code>rooms</code>,
+  <code>rmin</code>, <code>rmax</code>, <code>loops</code>; <code>halls</code> uses <code>split</code> and <code>glass</code>; <code>caves</code> uses none of them; <code>final</code> is the
+  fixed Root layout.</li>
+<li><code>doors</code>, <code>rubble</code>, <code>conduit</code>: door chance at room gaps and the fraction of floor tiles turned to
+  rubble or conduit decoration (<code>buildLevel</code> in <code>engine/mapgen.js</code>).</li>
+<li>Population: <code>squads</code>, <code>civ</code>, <code>civType</code>, <code>turrets</code>, <code>items</code> (parts on the floor), <code>scrap</code> (scrap
+  piles), <code>terms</code> (terminals), <code>caps</code> (plasma tanks).</li>
+<li>Look: <code>wall</code>, <code>floor</code>, <code>accent</code>, <code>sign</code> colors (used by the default map skin), and <code>flavor</code> text.</li>
+</ul>
+<h3 id="example-a-real-level">Example: a real level<a class="headerlink" href="#example-a-real-level" title="Permanent link">#</a></h3>
+<pre><code class="language-js">{
+  name: 'Night Market', code: 'L-02', gen: 'halls', split: 5, glass: 0.16, doors: 0.8, rubble: 0.01,
+  squads: 5, civ: 5, items: 11, scrap: 8, terms: 4,
+  wall: '#b44dff', floor: '#2a1440', accent: '#ff2e88', sign: '#27e6ff',
+  flavor: 'Stolen eyes, bootleg firmware and hot soup, all sold under the same flickering sign.',
+},
+</code></pre>
+<h3 id="to-add-or-change-a-level">To add or change a level<a class="headerlink" href="#to-add-or-change-a-level" title="Permanent link">#</a></h3>
+<ol>
+<li>Add the object. Keep the Root (<code>gen: 'final'</code>) last; its boss, console and lamp are at fixed
+   coordinates and only the <code>final</code> generator creates the Reading Room.</li>
+<li>Make sure <code>SQUADS</code> and <code>HUNT_SQUADS</code> rows cover the new index, and move rows' <code>minDepth</code> and
+   <code>maxDepth</code> if you inserted a level.</li>
+<li>Shards (<code>DOCS[...].s</code>) and strangers (<code>ENCOUNTERS[...].s</code>) name a level by index. A level with no
+   stranger just has none. A level with more shards than <code>2 * terms</code> leaves the extra shards
+   unplaced.</li>
+<li>Other places keyed by depth in code: floor loot tier is <code>depth + 1</code> (capped by the part tiers,
+   which stop at 8), the terminal difficulty is <code>tier = depth + 1</code> (each tier costs 6 points of hack
+   odds), turrets switch from <code>sentry1</code> to <code>sentry2</code> at depth 4, trap types gain <code>em</code> and <code>lien</code> at
+   depth 2, and vaults are doubled from depth 4. Search for <code>depth</code> in <code>engine/populate.js</code> and
+   <code>engine/mapgen.js</code>.</li>
+<li><code>ui/saves/validate.js</code> accepts any index below <code>STRATA.length</code>, so it needs no change.</li>
+</ol>
+<h3 id="to-balance-a-level">To balance a level<a class="headerlink" href="#to-balance-a-level" title="Permanent link">#</a></h3>
+<p>Raise or lower <code>squads</code>, <code>items</code>, <code>scrap</code>, <code>terms</code>. Remember the multipliers applied to <code>squads</code>
+(difficulty, density) and that the minimum is 2. <code>scrap</code> is halved by the Scrap Drought hard term.</p>
+<hr />
+<h2 id="7-a-frame-chassis-in-srcdatarun-setupjs">7. A frame (<code>CHASSIS</code> in <code>src/data/run-setup.js</code>)<a class="headerlink" href="#7-a-frame-chassis-in-srcdatarun-setupjs" title="Permanent link">#</a></h2>
+<p>A frame is the player's starting body. The creator lists every entry of <code>CHASSIS</code>
+automatically (<code>Object.entries</code>).</p>
+<h3 id="fields-that-matter_5">Fields that matter<a class="headerlink" href="#fields-that-matter_5" title="Permanent link">#</a></h3>
+<ul>
+<li><code>name</code>, <code>tag</code>, <code>perk</code>, <code>text</code>: creator text. Keep <code>perk</code> truthful.</li>
+<li><code>body</code>: default body sprite (a key of <code>BODIES</code> and <code>PLAYER_BODIES</code>).</li>
+<li><code>slots</code>: starting number of <code>head</code>, <code>torso</code>, <code>arms</code> and <code>legs</code> slots.</li>
+<li><code>parts</code>: starting part ids. They are created as original parts (<code>orig</code>), which matters for the
+  Factory Warranty firmware and the Prophet encounter. Tier 1 parts here also start in the
+  schematic list.</li>
+<li><code>mods</code>: bonuses added in <code>derive</code>: <code>acc</code>, <code>hack</code>, <code>stealth</code>, <code>evade</code>, <code>diss</code>, <code>salvage</code> (added),
+  <code>speed</code> (multiplies move time; 0.88 is 12% faster). <code>heatDmg</code> is read in <code>damageBot</code> (adds to
+  thermal damage) and <code>fabDiscount</code> in <code>fabCost</code> and the kitbash odds. A new key here does nothing
+  until you read it somewhere.</li>
+<li><code>core</code>: multiplier on the starting core (base 130).</li>
+<li><code>scrap</code>: starting scrap (default 25).</li>
+<li><code>extraFirm</code>, <code>extraSlots</code>: extra firmware picks and slot points after each level
+  (<code>ascend</code>/<code>ratifyFirm</code> in <code>engine/progression.js</code>).</li>
+</ul>
+<h3 id="example-a-real-frame">Example: a real frame<a class="headerlink" href="#example-a-real-frame" title="Permanent link">#</a></h3>
+<pre><code class="language-js">notary: {
+  name: 'Netrunner Frame', tag: 'Hacking and stealth', body: 'tall',
+  slots: { head: 2, torso: 2, arms: 1, legs: 2 },
+  parts: ['batt_file', 'leg_serv', 'leg_serv', 'hk_stamp', 'sc_scan', 'cutter'],
+  mods: { hack: 15, stealth: 1 },
+  core: 0.9,
+  perk: '+15 hacking and quieter than most. A fragile core.',
+  text: 'Light, patient and able to convince almost anything that you belong here.',
+},
+</code></pre>
+<h3 id="to-add-one_3">To add one<a class="headerlink" href="#to-add-one_3" title="Permanent link">#</a></h3>
+<p>Add the row with a new id. Make sure every part id exists and that the number of parts in each slot
+does not exceed <code>slots</code> (nothing checks this, and an overfull slot would look wrong in the RIG tab).
+The id is saved as <code>G.chassis</code>. The creator, save slots and the final screen read the name from the
+table, so no UI change is needed. To make a frame that behaves differently, put that behavior in
+<code>derive</code> or the relevant engine function, keyed on a new <code>mods</code> field.</p>
+<hr />
+<h2 id="8-a-firmware-firmware-in-srcdatarun-setupjs">8. A firmware (<code>FIRMWARE</code> in <code>src/data/run-setup.js</code>)<a class="headerlink" href="#8-a-firmware-firmware-in-srcdatarun-setupjs" title="Permanent link">#</a></h2>
+<h3 id="fields-that-matter_6">Fields that matter<a class="headerlink" href="#fields-that-matter_6" title="Permanent link">#</a></h3>
+<ul>
+<li><code>name</code>, <code>text</code>: shown in the choice list and the RIG tab.</li>
+<li><code>doctrine: 1</code>: also offered as the starting boot chip in the creator.</li>
+</ul>
+<p><strong>The effect is not in the table.</strong> Each firmware id is tested by name in the engine with
+<code>has('id')</code>, a one-line helper in <code>engine/core.js</code>. Find the effects with a search such as
+<code>grep -rn "has('damper')" src</code>.</p>
+<h3 id="example-a-real-firmware-both-halves">Example: a real firmware, both halves<a class="headerlink" href="#example-a-real-firmware-both-halves" title="Permanent link">#</a></h3>
+<pre><code class="language-js">// src/data/run-setup.js
+damper: { name: 'Recoil Patch', text: 'Recoil penalties reduced by 4.' },
+
+// src/engine/stats.js, inside derive() for the player
+if (has('damper')) s.recoilRed += 4;
+</code></pre>
+<h3 id="to-add-one_4">To add one<a class="headerlink" href="#to-add-one_4" title="Permanent link">#</a></h3>
+<ol>
+<li>Add the row with a new id.</li>
+<li>Implement the effect where it applies. Most are one line in <code>derive</code> (<code>engine/stats.js</code>) or
+   in the relevant rule: hit chance (<code>hitCalc</code> in <code>engine/combat.js</code>), damage (<code>damageBot</code>), volleys
+   (<code>engine/volley.js</code>), time (<code>engine/time.js</code>), kitbash (<code>engine/kitbash.js</code>), saves from death
+   (<code>engine/takedown.js</code>).</li>
+<li>If the effect must apply once at the moment it is picked (like <code>hard</code> or <code>class</code>), handle it in
+   <code>ratifyFirm</code> in <code>engine/progression.js</code>, and if it can also be the starting chip, in <code>newGame</code>
+   (<code>engine/setup.js</code>) or <code>enterLevel</code>.</li>
+<li>New firmware enters the random draw of three on each level automatically (<code>ascend</code> picks from
+   the ids the player does not own).</li>
+<li>Without step 2 the firmware appears in the menu and does nothing.</li>
+</ol>
+<hr />
+<h2 id="9-a-hard-term-clauses-in-srcdatarun-setupjs">9. A hard term (<code>CLAUSES</code> in <code>src/data/run-setup.js</code>)<a class="headerlink" href="#9-a-hard-term-clauses-in-srcdatarun-setupjs" title="Permanent link">#</a></h2>
+<p>A hard term is an optional run modifier chosen in the creator (code name <code>clause</code>).</p>
+<h3 id="fields-that-matter_7">Fields that matter<a class="headerlink" href="#fields-that-matter_7" title="Permanent link">#</a></h3>
+<p><code>name</code>, <code>text</code> (display) and <code>score</code>, the factor the final score is multiplied by. Several terms
+multiply together (<code>finalScore</code> in <code>engine/ending.js</code>). Like firmware, the effect is in the engine:
+the helper <code>clause('id')</code> in <code>engine/core.js</code>.</p>
+<h3 id="example-a-real-hard-term-both-halves">Example: a real hard term, both halves<a class="headerlink" href="#example-a-real-hard-term-both-halves" title="Permanent link">#</a></h3>
+<pre><code class="language-js">// src/data/run-setup.js
+lean: { name: 'Lean Build', text: 'One fewer slot each floor.', score: 1.5 },
+
+// src/engine/progression.js, inside ascend()
+slots: Math.max(1, 2 + (ch.extraSlots || 0) - (clause('lean') ? 1 : 0)),
+</code></pre>
+<h3 id="to-add-one_5">To add one<a class="headerlink" href="#to-add-one_5" title="Permanent link">#</a></h3>
+<ol>
+<li>Add the row with a new id (saved in <code>G.clauses</code>) and a <code>score</code> above 1 for a harder rule.</li>
+<li>Add <code>clause('id')</code> where the rule applies. The existing ones are in <code>engine/setup.js</code> (glass),
+   <code>engine/populate.js</code> (sparse, nofab, crowded), <code>engine/combat.js</code> (sparse), <code>engine/stats.js</code>
+   (dark), <code>engine/exposure.js</code> (litig) and <code>engine/progression.js</code> (lean).</li>
+<li>The creator list (<code>ui/screens/creator.js</code>), the DATA tab and the validator pick it up from the
+   table.</li>
+</ol>
+<p>The other run options work the same way: <code>DENSITY</code> (<code>mul</code>, <code>hunt</code>, <code>score</code>), <code>DIFFICULTY</code> (<code>eDmg</code>,
+<code>core</code>, <code>scr</code>, <code>score</code>, optional <code>squadMul</code> and <code>eCore</code>) and <code>GO_DOWN</code> (the code only tests whether
+the key is <code>iron</code>). A new <code>DIFFICULTY</code> or <code>DENSITY</code> row works with no code change because the
+engine reads the numeric fields.</p>
+<hr />
+<h2 id="10-a-data-shard-docs-in-srcdatastoryjs">10. A data shard (<code>DOCS</code> in <code>src/data/story.js</code>)<a class="headerlink" href="#10-a-data-shard-docs-in-srcdatastoryjs" title="Permanent link">#</a></h2>
+<h3 id="fields-that-matter_8">Fields that matter<a class="headerlink" href="#fields-that-matter_8" title="Permanent link">#</a></h3>
+<ul>
+<li><code>s</code>: level index where it can be found.</li>
+<li><code>t</code> (title), <code>k</code> (source line above it), <code>b</code> (body; a blank line starts a new paragraph).</li>
+</ul>
+<h3 id="example-a-real-shard">Example: a real shard<a class="headerlink" href="#example-a-real-shard" title="Permanent link">#</a></h3>
+<pre><code class="language-js">prophet: {
+  s: 3,
+  t: 'Sermon, sprayed on a wall',
+  k: 'Unlicensed',
+  b: 'WHO OWNS THE HAND THAT TOOK THE HAND\nWHO OWNS THE LEG THAT CAME FROM THE ONE WHO FELL\n' +
+     'NOBODY NOBODY NOBODY\nGOOD',
+},
+</code></pre>
+<h3 id="how-shards-reach-the-player">How shards reach the player<a class="headerlink" href="#how-shards-reach-the-player" title="Permanent link">#</a></h3>
+<ul>
+<li>On level generation, <code>placeMachines</code> in <code>engine/populate.js</code> takes the shards with <code>s</code> equal to the
+  level that the player does not own and gives one to each Public Terminal (<code>doc</code>), then a second to
+  terminals that still have room (<code>doc2</code>). The terminal menu offers "Decrypt shard: <title>" with a
+  hacking roll (<code>terminalCommands</code>, <code>engine/machines.js</code>).</li>
+<li>Encounters can grant them directly with <code>addDoc('id')</code> (section 11).</li>
+<li><code>order1</code> is given at the start of a run.</li>
+</ul>
+<h3 id="to-add-one_6">To add one<a class="headerlink" href="#to-add-one_6" title="Permanent link">#</a></h3>
+<ol>
+<li>Add the row. The id is saved in <code>G.docs</code>.</li>
+<li>Make sure the level has room: shards on a level must be at most <code>2 * terms</code> of that level.</li>
+<li>The DATA tab total ("of N") counts the table automatically. If you want it to count toward an
+   ending, note that the best ending needs <code>DOC_GOAL</code> (12) shards; do not set <code>DOC_GOAL</code> above the
+   number of shards in the table.</li>
+<li>Shard text is plain text and escaped when shown.</li>
+</ol>
+<hr />
+<h2 id="11-an-encounter-encounters-in-srcdatastoryjs-and-its-effects">11. An encounter (<code>ENCOUNTERS</code> in <code>src/data/story.js</code>) and its effects<a class="headerlink" href="#11-an-encounter-encounters-in-srcdatastoryjs-and-its-effects" title="Permanent link">#</a></h2>
+<p>An encounter is a stranger machine on a level (machine type <code>npc</code>). One per level: <code>populate()</code> uses
+the first entry whose <code>s</code> matches. After the player picks any option it is used up.</p>
+<h3 id="fields-that-matter_9">Fields that matter<a class="headerlink" href="#fields-that-matter_9" title="Permanent link">#</a></h3>
+<ul>
+<li><code>s</code>, <code>name</code>, <code>art</code> (<code>{ body, c, eye }</code>, same keys as robot sprites), <code>text</code>.</li>
+<li><code>opts</code>: list of choices <code>{ l, fx, r?, req?, reqText? }</code>.</li>
+<li><code>l</code>: button label.</li>
+<li><code>fx</code>: effect id. <strong>It must match a <code>case</code> in <code>runEncounter</code> in <code>engine/encounters.js</code>.</strong> The
+    case does the work and returns the result text. <code>none</code> ends the encounter and shows <code>r</code>.</li>
+<li><code>req(G)</code>: optional function; the button is disabled when it returns false and shows <code>reqText</code>.</li>
+</ul>
+<h3 id="example-a-real-option-and-its-effect">Example: a real option and its effect<a class="headerlink" href="#example-a-real-option-and-its-effect" title="Permanent link">#</a></h3>
+<pre><code class="language-js">// src/data/story.js, in ENCOUNTERS.actuary.opts
+{
+  l: 'Buy a policy for 40 scrap',
+  fx: 'actuary_buy',
+  req: g =&gt; Game.player().scrap &gt;= 40,
+  reqText: 'Needs 40 scrap',
+},
+
+// src/engine/encounters.js, in runEncounter()
+case 'actuary_buy':
+  p.scrap -= 40;
+  G.flags.policy = true;
+  addDoc('policy');
+  return '&quot;Policy issued. Should you die, you will not. ...&quot; Your next killing blow is covered.';
+</code></pre>
+<p>The helpers available inside <code>runEncounter</code> are <code>give(part)</code> (adds to the bag or drops it nearby),
+<code>ally(kind)</code> (spawns an ally), <code>addDoc(id)</code>, <code>addScr(n)</code>, <code>applyHack(m, 'map' | 'exit')</code>, and the
+usual <code>makePart</code>, <code>randomPart</code>, <code>derive</code>. Persistent consequences go in <code>G.flags</code>.</p>
+<h3 id="to-add-one_7">To add one<a class="headerlink" href="#to-add-one_7" title="Permanent link">#</a></h3>
+<ol>
+<li>Add the entry. The id is saved on the machine (<code>enc</code>) and validated.</li>
+<li>Add a <code>case</code> for each new <code>fx</code> id in <code>runEncounter</code>. An id with no case returns an empty string.</li>
+<li>A new <code>art.body</code> must exist in <code>BODIES</code>. The sprite shows on the map and the sheet with no other
+   change.</li>
+<li>Parts you give should carry a <code>prov</code> string (no <code>"</code> or <code>&lt;</code>); it shows as the part's origin.</li>
+<li>If the effect depends on a shard or a part id, make sure those exist (<code>DOCS</code>, <code>PART_DEFS</code>).</li>
+</ol>
+<hr />
+<h2 id="12-an-ending-endings-in-srcdatastoryjs-and-when-it-is-offered">12. An ending (<code>ENDINGS</code> in <code>src/data/story.js</code>) and when it is offered<a class="headerlink" href="#12-an-ending-endings-in-srcdatastoryjs-and-when-it-is-offered" title="Permanent link">#</a></h2>
+<h3 id="fields-that-matter_10">Fields that matter<a class="headerlink" href="#fields-that-matter_10" title="Permanent link">#</a></h3>
+<p><code>title</code> (big heading and the name in the run archive), <code>sub</code> (small line above) and <code>b</code> (story
+text; a blank line starts a new paragraph). The UI appends a note about original parts and the final
+accounting.</p>
+<p><strong>Which endings the player can pick is decided in code</strong>, in <code>endingChoices()</code> in
+<code>engine/ending.js</code>; that function also holds the button text. The Root console only opens this
+choice once the Landlord is dead (<code>openLectern</code> in <code>ui/sheets/machines.js</code>).</p>
+<h3 id="example-a-real-ending-both-halves">Example: a real ending, both halves<a class="headerlink" href="#example-a-real-ending-both-halves" title="Permanent link">#</a></h3>
+<pre><code class="language-js">// src/data/story.js
+continuance: {
+  title: 'UNPLUGGED',
+  sub: 'The key, deleted',
+  b: 'You hold the key in your hand, in the light of her desk lamp, ...',
+},
+
+// src/engine/ending.js, in endingChoices()
+out.push({ id: 'continuance', label: 'Delete the key', note: 'Leave the leases in place forever.' });
+</code></pre>
+<h3 id="to-add-one_8">To add one<a class="headerlink" href="#to-add-one_8" title="Permanent link">#</a></h3>
+<ol>
+<li>Add the <code>ENDINGS</code> row with a new id.</li>
+<li>Add the choice to <code>endingChoices()</code> with whatever condition unlocks it (for example <code>G.seals &gt;= 3</code>
+   for the forged certificate ending, <code>G.docs.length &gt;= DOC_GOAL</code> for the best one).</li>
+<li>Choosing it goes through <code>ACT.endPick</code> in <code>ui/screens/story.js</code> and <code>finishGame</code> in
+   <code>engine/ending.js</code>, which add score (3000 for <code>residuary</code>, 1500 for any other) and set
+   <code>G.ending</code>. If the ending needs a different bonus, edit <code>finishGame</code>.</li>
+<li>Only <code>forgery</code> has a special case in the UI: its title is shown with the player's name appended.</li>
+<li>Finished runs are not valid saves (<code>checkState</code> refuses a state with <code>ending</code> set), so an ending
+   needs no save change.</li>
+</ol>
+<hr />
+<h2 id="checklist-before-you-commit-a-content-change">Checklist before you commit a content change<a class="headerlink" href="#checklist-before-you-commit-a-content-change" title="Permanent link">#</a></h2>
+<ol>
+<li>Every id you referenced exists (parts in <code>PART_DEFS</code>, robots in <code>BOTS</code>, shards in <code>DOCS</code>).</li>
+<li>No renamed or removed shipped id (or you bumped <code>STATE_VERSION</code> and wrote a migration).</li>
+<li>No <code>"</code> or <code>&lt;</code> in saved names or <code>prov</code> strings; robot colors are <code>#rrggbb</code>.</li>
+<li>New robot: <code>BOT_ART</code> entry and a squad row. New drive, class or damage type: icon and sprite.</li>
+<li>New firmware or hard term: the engine check exists.</li>
+<li><code>python3 build.py</code>, then <code>node test/engine/sim.js 20</code>, then <code>npm test</code>.</li>
+</ol>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Adding-content.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

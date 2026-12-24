@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Architecture · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html" aria-current="page">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">#</a></h1>
+<p>How Deathstack is put together, and the rules that keep it working. Read this first, then
+<a href="Glossary.html">Glossary</a>, since many internal names differ from what the player sees.</p>
+<h2 id="the-shape-of-the-program">The shape of the program<a class="headerlink" href="#the-shape-of-the-program" title="Permanent link">#</a></h2>
+<p>The game is plain browser JavaScript with no framework, no dependencies and no module system.
+<code>build.py</code> joins every file listed in <code>src/manifest.json</code> into one <code>&lt;script&gt;</code>, inlines the CSS, and
+writes one self-contained <code>dist/index.html</code>. The Android app in <code>app/</code> is a thin shell that shows that page.</p>
+<pre><code> src/data      Content tables: parts, robots, levels, story. Plain data.
+    ▲
+ src/engine    The rules. Reads data, changes the state G. Never touches the page.
+    ▲  Game.*             │ Hook.*      (engine calls, the UI decides what they do)
+    │                     ▼
+ src/ui        The page: HUD, dial, sheets, screens, saves, input.
+ src/render    Draws the map on a canvas from G.
+ src/art       Pixel robots and icons, generated from a robot's actual parts.
+ src/audio     Synthesized sound and music. No audio files.
+ src/web       Service worker, so the hosted game works offline.
+ src/boot.js   Starts everything. Always last.
+</code></pre>
+<p>The one dependency rule that matters: <strong><code>src/engine</code> and <code>src/data</code> never touch the DOM.</strong> That is why
+whole games can run in Node, which every test of the rules depends on. The manifest's <code>engine</code> list
+is exactly the part that runs headless.</p>
+<h2 id="one-global-scope">One global scope<a class="headerlink" href="#one-global-scope" title="Permanent link">#</a></h2>
+<p>Because all files become one script, every top-level name is visible everywhere, and there is no
+<code>import</code> to follow. To find something, search for it. Two consequences:</p>
+<ul>
+<li><strong>Names must be unique across the whole project.</strong> A second top-level <code>const foo</code> is a syntax error
+  that stops the entire game from loading.</li>
+<li><strong>Order matters only for what runs at load time.</strong> Function declarations are hoisted, so they can
+  sit in any file. These do run in file order, as listed in the manifest:</li>
+<li><code>const</code> and <code>let</code> initializers, such as the rows in <code>data/parts.js</code>, which call <code>W(...)</code> and need
+    <code>PART_DEFS</code> to exist already;</li>
+<li><code>document.addEventListener</code> calls, whose order decides which listener sees an event first;</li>
+<li><code>boot()</code>, the only thing that starts the game, once everything else is defined.</li>
+</ul>
+<p><code>ACT.x = ...</code> and <code>Hook.x = ...</code> run at load too, but only store a function, so they can go anywhere.</p>
+<h2 id="state-g">State: <code>G</code><a class="headerlink" href="#state-g" title="Permanent link">#</a></h2>
+<p>Everything about a run lives in one plain JSON object, the global <code>G</code>. Fields are described in
+<code>src/types.js</code>. Three properties follow, and all three need protecting:</p>
+<ul>
+<li><strong>Saving is <code>JSON.stringify(G)</code>.</strong> No field may hold a function, a <code>Map</code> or a reference that must
+  stay shared after a reload. Robots and parts refer to each other by <code>id</code> and <code>uid</code>.</li>
+<li><strong>Renaming a field breaks existing saves</strong> unless you add a migration. See <a href="Save-format.html">Save format</a> before
+  changing <code>G</code>.</li>
+<li><strong>Runs are reproducible.</strong> Game rules take randomness only from <code>R()</code>, <code>rint()</code>, <code>pick()</code> and
+  <code>wpick()</code>, seeded generators that keep their position in <code>G.rs</code>. Never call <code>Math.random()</code> in
+  <code>src/engine</code>: it would break seed replays and the fingerprint tests. Cosmetic code may use it.</li>
+</ul>
+<p>A few non-saved values sit beside <code>G</code> in <code>engine/core.js</code> and are rebuilt as needed: <code>VIS</code> and <code>SCAN</code>
+(what is visible now), <code>OCC</code>, <code>DM</code> (distance map for chasing the player) and <code>FX</code> (effects waiting to
+be drawn).</p>
+<h2 id="time">Time<a class="headerlink" href="#time" title="Permanent link">#</a></h2>
+<p>Time is counted in units on <code>G.clock</code>, and a normal turn is 100 units. Each robot has a <code>ready</code> value:
+the time it next acts.</p>
+<ol>
+<li>The player acts, through a <code>Game.*</code> call in <code>engine/actions.js</code>, <code>volley.js</code> and so on.</li>
+<li>The action calls <code>advance(cost)</code> in <code>engine/time.js</code>, which moves the player's <code>ready</code> forward by <code>cost</code>.</li>
+<li><code>advance</code> repeatedly runs whichever robot has the lowest <code>ready</code> until none is due before the
+   player, running <code>worldTick()</code> every 100 units along the way. <code>worldTick</code> handles power, heat,
+   corruption, repair, Exposure decay and the hunter timer.</li>
+<li>Fields of view are recomputed, and the UI is told to redraw through <code>Hook.change</code>.</li>
+</ol>
+<p>A fast robot simply acts more often. There is no separate turn order.</p>
+<h2 id="robots-and-parts">Robots and parts<a class="headerlink" href="#robots-and-parts" title="Permanent link">#</a></h2>
+<p>The player and every enemy are the same kind of object, a <code>Bot</code> (<code>engine/bots.js</code>), and every part is
+a <code>Part</code> created from a row of <code>PART_DEFS</code> (<code>engine/parts.js</code>). A robot's abilities are nothing but the
+sum of what is attached to it: <code>derive(b)</code> in <code>engine/stats.js</code> rebuilds <code>b.st</code> from its parts. <strong>Call
+<code>derive</code> after anything that changes a robot's parts.</strong></p>
+<p>A part has a <code>slot</code>, where it goes on the body (<code>head</code>, <code>torso</code>, <code>arms</code>, <code>legs</code>), and a <code>kind</code>, what it does (<code>power</code>,
+<code>drive</code>, <code>gear</code>, <code>weapon</code>). Slots decide room and which hits can reach it; kinds decide which stats it has. A hit picks
+a slot first (<code>slotHitWeights</code> in <code>engine/combat.js</code>), then a part in it by <code>bulk</code> (<code>pickHitPart</code>). Sprites follow the same idea: <code>art/</code> draws a
+robot from the parts it actually has, so tearing an arm off shows.</p>
+<h2 id="talking-between-the-engine-and-the-ui">Talking between the engine and the UI<a class="headerlink" href="#talking-between-the-engine-and-the-ui" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>Mechanism</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page to engine</td>
+<td>Click on an element with <code>data-a="name:arg"</code> calls <code>ACT.name(arg, element)</code></td>
+<td>one listener in <code>ui/core.js</code></td>
+</tr>
+<tr>
+<td>UI to engine</td>
+<td><code>Game.someAction()</code>, the public API</td>
+<td><code>engine/api.js</code></td>
+</tr>
+<tr>
+<td>Engine to UI</td>
+<td><code>Hook.something()</code>, empty by default so the engine works alone</td>
+<td>declared in <code>engine/core.js</code>, set in <code>ui/hooks.js</code></td>
+</tr>
+<tr>
+<td>Engine to renderer</td>
+<td><code>fx({...})</code> queues visual effects in <code>FX</code></td>
+<td>drained by <code>render/effects.js</code></td>
+</tr>
+<tr>
+<td>Engine to player</td>
+<td><code>log(text, kind)</code> writes to the log</td>
+<td>shown by <code>ui/play/hud.js</code> and <code>ui/sheets/log.js</code></td>
+</tr>
+</tbody>
+</table>
+<p>UI code does read <code>G</code> and engine helpers directly for display. It should change game state only through
+<code>Game.*</code>, because the engine is what advances time and keeps stats consistent.</p>
+<h2 id="how-the-ui-draws">How the UI draws<a class="headerlink" href="#how-the-ui-draws" title="Permanent link">#</a></h2>
+<p>There is no virtual DOM. Interface pieces are functions returning HTML strings:</p>
+<ul>
+<li><strong>HUD, dial, weapon chips and fire button</strong> (<code>ui/play/</code>) are redrawn by <code>refreshNow()</code>. Call <code>refresh()</code>
+  to schedule that for the next frame.</li>
+<li><strong>Bottom sheets</strong> (<code>ui/sheets/</code>) are one render function given to <code>openSheet(render)</code>. Call <code>drawSheet()</code>
+  to run it again after state changes. Sheet state, such as which row is open, lives in small top-level
+  <code>let</code> variables next to the sheet.</li>
+<li><strong>Full screens</strong> (<code>ui/screens/</code>) use <code>showScreen(html)</code> and <code>clearScreen()</code>.</li>
+<li><strong>Dynamic text must pass through <code>esc()</code></strong> before it goes into an HTML string. Names and log lines can
+  come from imported files; see <a href="Save-format.html">Save format</a>.</li>
+</ul>
+<h2 id="where-things-live">Where things live<a class="headerlink" href="#where-things-live" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>I want to change...</th>
+<th>Look in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A part, robot, level, story text or starting option</td>
+<td><code>src/data/</code>, with <a href="Adding-content.html">Adding content</a></td>
+</tr>
+<tr>
+<td>Damage, hit chance, explosions</td>
+<td><code>engine/combat.js</code>, <code>engine/volley.js</code></td>
+</tr>
+<tr>
+<td>What enemies do</td>
+<td><code>engine/ai.js</code>; wanted level in <code>engine/exposure.js</code></td>
+</tr>
+<tr>
+<td>Moving, attaching and dropping parts</td>
+<td><code>engine/actions.js</code></td>
+</tr>
+<tr>
+<td>Terminals, fabricators and other machines</td>
+<td><code>engine/machines.js</code>, <code>ui/sheets/machines.js</code></td>
+</tr>
+<tr>
+<td>Stripping, kitbashing, field repair</td>
+<td><code>engine/workshop.js</code>, <code>kitbash.js</code>, <code>field-repair.js</code>, <code>ui/sheets/bench.js</code></td>
+</tr>
+<tr>
+<td>Disabling and gutting robots</td>
+<td><code>engine/gutting.js</code>, <code>ui/sheets/gut.js</code></td>
+</tr>
+<tr>
+<td>Losing a fight without dying</td>
+<td><code>engine/takedown.js</code>, <code>ui/screens/down.js</code></td>
+</tr>
+<tr>
+<td>The swap comparison</td>
+<td><code>engine/swap-preview.js</code>, <code>ui/sheets/swap.js</code></td>
+</tr>
+<tr>
+<td>Slots, kinds and how often each is hit</td>
+<td><code>data/reference.js</code> (<code>SLOT_INFO</code>, <code>KIND_INFO</code>), <code>engine/combat.js</code></td>
+</tr>
+<tr>
+<td>Level layouts and what is placed on them</td>
+<td><code>engine/mapgen.js</code>, <code>engine/populate.js</code></td>
+</tr>
+<tr>
+<td>Going up a level, firmware choice</td>
+<td><code>engine/progression.js</code>, <code>ui/screens/ascend.js</code></td>
+</tr>
+<tr>
+<td>Movement dial and map gestures</td>
+<td><code>ui/play/dial.js</code>, <code>ui/play/map-input.js</code></td>
+</tr>
+<tr>
+<td>Tutorial</td>
+<td><code>ui/screens/walkthrough.js</code>, <code>ui/play/training.js</code></td>
+</tr>
+<tr>
+<td>Saves</td>
+<td><code>ui/saves/</code>, with <a href="Save-format.html">Save format</a></td>
+</tr>
+<tr>
+<td>The update check</td>
+<td><code>ui/updates.js</code>, and <code>app/</code> for the Kotlin side</td>
+</tr>
+<tr>
+<td>Colors and skins</td>
+<td><code>styles/tokens.css</code>, <code>render/view.js</code> (<code>SKINS</code>)</td>
+</tr>
+<tr>
+<td>Sound and music</td>
+<td><code>audio/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-android-app">The Android app<a class="headerlink" href="#the-android-app" title="Permanent link">#</a></h2>
+<p><code>app/</code> is one Kotlin activity with a WebView. Gradle runs <code>build.py --app</code> first and packs the result as an asset, so the
+app and the browser version are always the same game. The version comes from <code>package.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MainActivity.kt</code></td>
+<td>Shows the page, saves exported files, opens the file picker, passes Back to <code>window.__back()</code></td>
+</tr>
+<tr>
+<td><code>UpdateBridge.kt</code></td>
+<td><code>window.AndroidUpdate</code>, which the page uses to check for and install updates</td>
+</tr>
+<tr>
+<td><code>AppUpdater.kt</code></td>
+<td>Talks to GitHub releases and Android's installer</td>
+</tr>
+</tbody>
+</table>
+<h2 id="adding-a-source-file">Adding a source file<a class="headerlink" href="#adding-a-source-file" title="Permanent link">#</a></h2>
+<p>Add it to the right list in <code>src/manifest.json</code>, at a position that respects the load-order rule above.
+A file in the <code>engine</code> list must not use the DOM.</p>
+<h2 id="code-style">Code style<a class="headerlink" href="#code-style" title="Permanent link">#</a></h2>
+<p>Formatting belongs to Prettier (<code>npm run format</code>, settings in <code>.prettierrc.json</code>). <code>data/parts.js</code> has a
+very wide limit on purpose, so each part stays one row of a table. Conventions:</p>
+<ul>
+<li>Each file starts with a header comment, and every top-level item has a doc comment.</li>
+<li>Short parameter names recur with fixed meanings: <code>G</code> state, <code>p</code> the player, <code>b</code> a robot, <code>t</code> a target,
+  <code>a</code> an attacker, <code>w</code> a weapon, <code>k</code> a machine, <code>m</code> a map, or a machine in the machine functions, <code>s</code> a
+  stats object, <code>x</code>/<code>y</code> tile coordinates. The doc comment on each function says which applies.</li>
+<li><code>src/types.js</code> holds the shapes of game objects. Keep it current when you add a field. It is comments
+  only and is not part of the build.</li>
+</ul>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Architecture.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

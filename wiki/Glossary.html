@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Glossary · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html" aria-current="page">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="glossary">Glossary<a class="headerlink" href="#glossary" title="Permanent link">#</a></h1>
+<p>The story changed while the game was being made. Internal names were kept wherever they appear in save files or would
+touch hundreds of lines, so the code sometimes uses a different word from the screen.</p>
+<p><strong>Renaming these needs a migration for existing saves.</strong> See <a href="Save-format.html">Save format</a>.</p>
+<table>
+<thead>
+<tr>
+<th>In the code</th>
+<th>On screen</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scrutiny</code>, <code>scr</code></td>
+<td>Exposure</td>
+<td>Wanted level. High values send hunting squads.</td>
+</tr>
+<tr>
+<td><code>seal</code>, <code>#seal</code></td>
+<td>Hex fire button</td>
+<td>The big fire control. Also <code>drawSeal</code>, <code>bindSeal</code>.</td>
+</tr>
+<tr>
+<td><code>helm</code>, <code>#helm</code></td>
+<td>Movement dial</td>
+<td>The wedge-shaped directional control.</td>
+</tr>
+<tr>
+<td><code>rack</code></td>
+<td>RIG tab</td>
+<td>Parts currently attached to the player.</td>
+</tr>
+<tr>
+<td><code>inv</code></td>
+<td>BAG tab</td>
+<td>Parts carried but not attached.</td>
+</tr>
+<tr>
+<td><code>strata</code>, <code>depth</code></td>
+<td>Levels</td>
+<td>The floors of the tower. <code>G.depth</code> is the current one.</td>
+</tr>
+<tr>
+<td><code>chassis</code></td>
+<td>Frame</td>
+<td>Starting body chosen in the creator.</td>
+</tr>
+<tr>
+<td><code>fw</code></td>
+<td>Firmware</td>
+<td>A perk chosen each level.</td>
+</tr>
+<tr>
+<td><code>doctrine</code></td>
+<td>Boot firmware</td>
+<td>The firmware chosen at the start.</td>
+</tr>
+<tr>
+<td><code>clauses</code></td>
+<td>Hard terms</td>
+<td>Optional run modifiers.</td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>Data shards</td>
+<td>Story collectibles.</td>
+</tr>
+<tr>
+<td><code>codex</code>, <code>file</code></td>
+<td>DATA tab</td>
+<td>Shards, robot notes, manual and stats.</td>
+</tr>
+<tr>
+<td><code>ratify</code></td>
+<td>Upgrade screen</td>
+<td>The between-levels screen for slots and firmware.</td>
+</tr>
+<tr>
+<td><code>magistrate</code></td>
+<td>The Landlord</td>
+<td>The final boss. <code>G.flags.magistrateDead</code>.</td>
+</tr>
+<tr>
+<td><code>lectern</code></td>
+<td>Root console</td>
+<td>The terminal in the final room.</td>
+</tr>
+<tr>
+<td><code>reading</code></td>
+<td>Final room</td>
+<td>The room where the ending is chosen.</td>
+</tr>
+<tr>
+<td><code>seals</code>, <code>G.seals</code></td>
+<td>Certificates</td>
+<td>Collected to unlock a different ending.</td>
+</tr>
+<tr>
+<td><code>bailiff</code>, <code>bail1</code>, <code>bail2</code>...</td>
+<td>Cops</td>
+<td>Robot ids. <code>bailiff</code> is also a frame id.</td>
+</tr>
+<tr>
+<td><code>lien</code></td>
+<td>Ticks</td>
+<td>Small leech robots.</td>
+</tr>
+<tr>
+<td><code>docket</code></td>
+<td>Snitch Drone</td>
+<td>Reports the player.</td>
+</tr>
+<tr>
+<td><code>prov</code></td>
+<td>Provenance</td>
+<td>Where a part came from, shown on its card.</td>
+</tr>
+<tr>
+<td><code>orig</code></td>
+<td>Original</td>
+<td>A part the player started with. Counted by endings.</td>
+</tr>
+<tr>
+<td><code>fac</code></td>
+<td>Faction</td>
+<td>Which side a robot is on.</td>
+</tr>
+<tr>
+<td><code>mass</code>, <code>sup</code></td>
+<td>Mass, support</td>
+<td>Weight of parts against what the legs can carry.</td>
+</tr>
+<tr>
+<td><code>gen</code>, <code>eCap</code></td>
+<td>Generation, energy capacity</td>
+<td>Energy per tick, and how much is stored.</td>
+</tr>
+<tr>
+<td><code>diss</code></td>
+<td>Dissipation</td>
+<td>Heat lost per tick.</td>
+</tr>
+<tr>
+<td><code>slot</code></td>
+<td>Head, torso, arms, legs</td>
+<td>Where on the body a part goes.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>Power, drive, gear, weapon</td>
+<td>What a part does.</td>
+</tr>
+<tr>
+<td><code>bulk</code></td>
+<td>Bulk</td>
+<td>How likely a part is to take a hit that lands on its slot.</td>
+</tr>
+<tr>
+<td><code>aware</code></td>
+<td>Eyes and corner brackets</td>
+<td>How long a robot keeps hunting you. 0 means it has not noticed.</td>
+</tr>
+<tr>
+<td><code>integ</code>, <code>max</code></td>
+<td>Integrity</td>
+<td>A part's current and maximum health.</td>
+</tr>
+<tr>
+<td><code>frac</code></td>
+<td>Fraction</td>
+<td>Starting condition of a new part, from 0 to 1.</td>
+</tr>
+</tbody>
+</table>
+<p>Short forms: <code>P</code>, <code>D</code>, <code>U</code>, <code>W</code> are the row helpers in <code>data/parts.js</code> for power, drive, gear and weapon
+parts. <code>T</code> is the tile-type table, <code>MW</code>/<code>MH</code> the map size, <code>R()</code> the seeded random number, <code>V</code> the camera
+and view state in <code>render/view.js</code>, <code>$</code> is <code>document.getElementById</code>, and <code>esc</code> escapes text for HTML.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Glossary.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building and testing · Deathstack wiki</title>
+<meta name="description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta name="theme-color" content="#08060f">
+<meta property="og:title" content="Building and testing · Deathstack wiki">
+<meta property="og:description" content="A free, open-source cyberpunk roguelike for Android and the browser. Climb the tower, and build yourself out of the robots you beat.">
+<meta property="og:image" content="https://lionblaze55.github.io/deathstack/assets/shots/card.webp">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.png" alt="" width="30" height="30"><span>Deathstack</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../play/index.html">Play</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/deathstack" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="How-to-play.html">How to play</a>
+<a href="Parts.html">Parts and body slots</a>
+<a href="Robots.html">Robots</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html" aria-current="page">Building and testing</a>
+<a href="Adding-content.html">Adding content</a>
+<a href="Save-format.html">Save format</a>
+<a href="Glossary.html">Glossary</a>
+<a href="Maintainer-notes.html">Maintainer notes</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="building-and-testing">Building and testing<a class="headerlink" href="#building-and-testing" title="Permanent link">#</a></h1>
+<h2 id="the-game">The game<a class="headerlink" href="#the-game" title="Permanent link">#</a></h2>
+<pre><code>python3 build.py
+</code></pre>
+<p>This writes <code>dist/index.html</code>, the whole game in one file, and <code>dist/web/</code>, the same game as an installable web app. It
+needs only Python. Open <code>dist/index.html</code> in a browser to play your changes; there is nothing to run or watch.</p>
+<p><code>npm install</code> is optional. It gets Prettier, for <code>npm run format</code>, and the parser used by <code>tools/same_program.js</code>.</p>
+<h2 id="the-android-app">The Android app<a class="headerlink" href="#the-android-app" title="Permanent link">#</a></h2>
+<pre><code>./gradlew assembleDebug       # app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest   # the updater's tests
+</code></pre>
+<p>You need JDK 17, Python 3 and the Android SDK (platform 35), with <code>ANDROID_HOME</code> pointing at it. The easiest way to get
+the SDK is Android Studio, which can open this folder directly. A debug build has a different key from the released app,
+so the two can't replace each other. Release builds are covered in <a href="Releasing.html">Releasing</a>.</p>
+<h2 id="generated-files">Generated files<a class="headerlink" href="#generated-files" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it updates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node tools/wiki_tables.js</code></td>
+<td>The tables in <a href="Parts.html">Parts</a> and <a href="Robots.html">Robots</a></td>
+</tr>
+<tr>
+<td><code>python3 tools/make_icons.py</code></td>
+<td>The app, web and website icons</td>
+</tr>
+<tr>
+<td><code>python3 tools/screenshots.py</code></td>
+<td>The website's screenshots</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">#</a></h2>
+<p>There is no test framework. The tests are small scripts that need only Node and Python with
+<a href="https://playwright.dev/python/">Playwright</a>.</p>
+<pre><code>pip install playwright &amp;&amp; playwright install chromium   # once
+python3 test/run_all.py            # build, then everything below that gives a pass or fail
+python3 test/run_all.py --fast     # the same, skipping the slower game simulation
+</code></pre>
+<h3 id="engine-tests-node-no-browser">Engine tests: Node, no browser<a class="headerlink" href="#engine-tests-node-no-browser" title="Permanent link">#</a></h3>
+<p><code>test/engine/engine_source.js</code> joins the manifest's <code>engine</code> files for loading into Node's <code>vm</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim.js</code></td>
+<td>A bot plays whole runs and prints balance numbers. Use it after any balance change, and read the output: a crash fails, but odd numbers are for you to judge.</td>
+</tr>
+<tr>
+<td><code>kb_table.js</code></td>
+<td>The expected value of kitbashing against recycling, per tier.</td>
+</tr>
+<tr>
+<td><code>migrate.js</code></td>
+<td>Loads real saves from older versions and checks that nothing was lost.</td>
+</tr>
+<tr>
+<td><code>fingerprint_runs.js</code></td>
+<td>Plays 30 fixed-seed runs and prints a fingerprint of each result.</td>
+</tr>
+</tbody>
+</table>
+<p><code>node test/engine/sim.js [runs] [difficulty]</code> also reads these environment variables:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WORK=0</code></td>
+<td>The bot does not use the bench.</td>
+</tr>
+<tr>
+<td><code>IRON=1</code></td>
+<td>Permadeath mode.</td>
+</tr>
+<tr>
+<td><code>DENSITY=light</code></td>
+<td>Patrol density: <code>light</code>, <code>normal</code> or <code>heavy</code>.</td>
+</tr>
+<tr>
+<td><code>START=n</code>, <code>ONE=1</code></td>
+<td>Start on level <code>n</code>; stop after that level.</td>
+</tr>
+<tr>
+<td><code>GUT=1</code></td>
+<td>The bot disables and guts robots.</td>
+</tr>
+<tr>
+<td><code>MAXDOWNS=n</code></td>
+<td>Stop a run after <code>n</code> lost fights.</td>
+</tr>
+<tr>
+<td><code>DD=1</code></td>
+<td>Print a loadout summary at the end of each run.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-tests-playwright-headless-chromium">Browser tests: Playwright, headless Chromium<a class="headerlink" href="#browser-tests-playwright-headless-chromium" title="Permanent link">#</a></h3>
+<p>These run against the built <code>dist/index.html</code>, so <strong>build first</strong>. Each prints what it saw plus <code>errors [...]</code>,
+the page errors it caught. <code>run_all.py</code> fails a script that crashes or reports errors. Screenshots go to
+<code>test/out/</code>, which is not kept.</p>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>checks.py</code></td>
+<td>Rules that must hold: how hits land, called shots, old saves, the updater, playing offline, the Back button.</td>
+</tr>
+<tr>
+<td><code>ui_all.py</code></td>
+<td>A tour of every sheet and screen, plus overflow at phone and desktop sizes.</td>
+</tr>
+<tr>
+<td><code>gest.py</code></td>
+<td>Dial, map gestures, weapon chips and target cycling.</td>
+</tr>
+<tr>
+<td><code>bench_ui.py</code></td>
+<td>Strip, kitbash and repair screens.</td>
+</tr>
+<tr>
+<td><code>gutwalk.py</code></td>
+<td>Disabling a robot, walking to it, gutting it.</td>
+</tr>
+<tr>
+<td><code>rogue.py</code></td>
+<td>Lost fights, reboots and Permadeath.</td>
+</tr>
+<tr>
+<td><code>swap.py</code></td>
+<td>The swap comparison.</td>
+</tr>
+<tr>
+<td><code>intro.py</code></td>
+<td>The walkthrough and hands-on training.</td>
+</tr>
+<tr>
+<td><code>audio_save.py</code></td>
+<td>Sound settings, saves, imports and exports, including rejection of bad files.</td>
+</tr>
+</tbody>
+</table>
+<p><code>gallery.py</code>, <code>shot.py</code> and <code>live.py</code> take screenshots for looking at, and are not pass or fail.</p>
+<h3 id="proving-a-refactor-changed-nothing">Proving a refactor changed nothing<a class="headerlink" href="#proving-a-refactor-changed-nothing" title="Permanent link">#</a></h3>
+<p>For work that must not change behavior, capture fingerprints first, then compare afterward:</p>
+<pre><code># before your change
+python3 build.py
+node test/engine/fingerprint_runs.js &gt; /tmp/runs_before.json
+python3 test/browser/fingerprint_screens.py &quot;$PWD/dist/index.html&quot; /tmp/screens_before.json
+
+# after your change: repeat with _after, then
+cmp /tmp/runs_before.json /tmp/runs_after.json
+python3 test/browser/compare_fingerprints.py /tmp/screens_before.json /tmp/screens_after.json
+
+# and to prove only comments, formatting or safe reordering changed:
+python3 tools/bundle.py /tmp/bundle_before.js   # run this one before your change as well
+node tools/same_program.js /tmp/bundle_before.js /tmp/bundle_after.js
+</code></pre>
+<ul>
+<li><code>fingerprint_runs.js</code> catches any change in game rules that the 30 runs reach.</li>
+<li><code>fingerprint_screens.py</code> opens about 50 states on 4 screen sizes and hashes the page structure, the text and
+  every computed style. It catches cascade changes from moving CSS.</li>
+<li><code>same_program.js</code> compares parsed code, ignoring comments and formatting, and allows only reorderings
+  that cannot affect the result.</li>
+</ul>
+<p>They catch different things. While this codebase was split up, <code>same_program.js</code> approved a move of a
+<code>Hook.x =</code> line, and only the screen fingerprints showed that a load-time call elsewhere had been
+overwriting it. Use all three.</p>
+<h3 id="not-covered">Not covered<a class="headerlink" href="#not-covered" title="Permanent link">#</a></h3>
+<p>Tests cannot judge how sound actually sounds, how the game feels on a real phone (Chromium only emulates
+touch and screen size).</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/deathstack/edit/main/docs/Building-and-testing.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Deathstack is free software under the <a href="https://github.com/lionblaze55/deathstack/blob/main/LICENSE">MIT licence</a>. Inspired by <a href="https://store.steampowered.com/app/722730/Cogmind/">Cogmind</a> by Josh Ge, but a separate project, not affiliated with it or Grid Sage Games.</p>
+    <p><a href="https://github.com/lionblaze55/deathstack">Source</a> · <a href="https://github.com/lionblaze55/deathstack/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
