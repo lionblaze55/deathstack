@@ -1,0 +1,323 @@
+/*
+ * deck.css: the control deck at the bottom of the screen (#deck in shell.html).
+ *
+ * Three parts: the tab bar (#tabs: RIG, BAG, BENCH, MAP, DATA, LOG, SET; each button fires
+ * ACT.tab via data-a), the arms area (#arms: the weapon chip list #chips on the left, the fire
+ * button #seal and aim row on the right) and the movement dial (#helm, styled in dial.css).
+ * Code that fills it: chips and the fire button text in ui/play/targeting.js (drawChips,
+ * drawSeal), the fire button press handling in ui/play/controls.js, the RIG tab dot in
+ * ui/play/hud.js. The "seal" in ids and comments is the hex fire button (internal name).
+ *
+ * Left-handed mode: ui/core.js applyCfg() toggles #app.lefty, and the .lefty rules here mirror
+ * the columns. Landscape and wide-screen layouts that rearrange the deck are in responsive.css.
+ */
+
+/* ---- Deck frame ---- */
+/*
+ * Two columns: arms (flexible) and the dial (--dial wide). Row 1 is the tab bar across both,
+ * row 2 is arms plus dial. padding-bottom keeps the controls above the iPhone home indicator.
+ */
+#deck {
+  flex: none;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--dial);
+  grid-template-rows: auto auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* Left-handed layout: dial on the left, arms on the right (also #helm, #arms and #chips below). */
+#app.lefty #deck {
+  grid-template-columns: var(--dial) minmax(0, 1fr);
+}
+#app.lefty #helm {
+  grid-column: 1;
+}
+#app.lefty #arms {
+  grid-column: 2;
+}
+/* ---- Tab bar ---- */
+/*
+ * Seven equal columns, one per button in shell.html. The little .dot on RIG is shown by hud.js
+ * when a spare part in the bag would fit an empty slot.
+ */
+#tabs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+#tabs button {
+  min-height: 38px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--dim);
+  position: relative;
+  border-right: 1px solid var(--line);
+}
+#tabs button:last-child {
+  border-right: 0;
+}
+#tabs button b {
+  color: var(--neon);
+  font-weight: 600;
+}
+#tabs button .dot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+/* ---- Arms area (weapon chips and fire button) ---- */
+/*
+ * Right-hand column is a fixed 112px for the fire button. height: var(--dial) makes this row as
+ * tall as the dial beside it. Padding is 8px on the screen edge and 4px next to the dial.
+ */
+#arms {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: 6px;
+  padding: 6px 4px 6px 8px;
+  height: var(--dial);
+}
+#app.lefty #arms {
+  grid-template-columns: 112px minmax(0, 1fr);
+  padding: 6px 8px 6px 4px;
+}
+#app.lefty #chips {
+  order: 2;
+}
+/*
+ * #chips lists the fire-mode chip plus one chip per weapon (drawChips in targeting.js). It scrolls
+ * vertically when there are many weapons; the scrollbar is hidden.
+ */
+#chips {
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  touch-action: pan-y;
+  min-width: 0;
+  scrollbar-width: none;
+}
+/* ---- Weapon chips ---- */
+/*
+ * .chip is one button. .n is the weapon name (coloured by damage type inline), .p is the hit
+ * chance or a status word (OFF when the weapon is switched off, FAR/NRG/SCR when it cannot
+ * fire at the lock: out of range, low energy, Exposure), .s is a short stat line, and .ib is
+ * the integrity bar along the bottom edge (width and colour set inline).
+ */
+.chip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 4px;
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 3px 5px 4px;
+  min-height: 36px;
+  font-size: 10.5px;
+  line-height: 13px;
+  position: relative;
+  background: var(--panel2);
+  border-radius: 2px;
+}
+.chip .n {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.chip .p {
+  color: var(--neon-hi);
+  font-weight: 600;
+}
+.chip .s {
+  font-size: 9px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  grid-column: 1 / -1;
+}
+.chip .ib {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+}
+/*
+ * .off: weapon switched off (dashed, struck-through name). .block: cannot fire at the current
+ * target.
+ */
+.chip.off {
+  background: none;
+  border-style: dashed;
+  color: var(--dim);
+}
+.chip.off .n {
+  text-decoration: line-through;
+  font-weight: 400;
+}
+.chip.off .p {
+  color: var(--dim);
+}
+.chip.block .p {
+  color: var(--bad);
+}
+/* Shown instead of weapon chips when the rig has no weapon attached. */
+.chip-empty {
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 15px;
+  padding: 6px 2px;
+}
+/* ---- Fire button and aim row ---- */
+/*
+ * The hex button #seal ("seal" is the internal name for the fire button) and the aim row
+ * underneath it. Row 2 is a fixed 34px; the hex takes the remaining height.
+ */
+#trigger {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 34px;
+  gap: 4px;
+  min-width: 0;
+}
+/*
+ * #seal is a div, not a <button>. touch-action: none lets controls.js track press and hold itself.
+ * States toggled in JS: .none (no shot available, greyed), .pressed (finger down, controls.js),
+ * .dis (Disable fire mode, blue; its colour rules are in dial.css). The hex outline is the
+ * inline <svg> in shell.html: .wax is the filled hex, .ringw the dashed inner outline.
+ */
+#seal {
+  position: relative;
+  touch-action: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: #fff;
+}
+#seal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#seal .wax {
+  fill: var(--hot);
+  stroke: var(--hot-hi);
+  stroke-width: 1.5;
+  transition: fill 0.1s;
+}
+#seal.none .wax {
+  fill: var(--panel2);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+#seal.none {
+  color: var(--dim);
+}
+#seal.pressed .wax {
+  fill: var(--hot-hi);
+}
+#seal .ringw {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+#seal.none .ringw {
+  stroke: var(--line);
+}
+/*
+ * .seal-t overlays the label (drawSeal): big hit chance %, or a word such as SCAN or AIM (b.word is
+ * the smaller size for words), a sub-line, and the target name in <small>.
+ */
+.seal-t {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  line-height: 1;
+  padding: 0 12px;
+}
+.seal-t b {
+  font-family: var(--f-display);
+  font-size: 27px;
+  font-weight: 700;
+}
+.seal-t b.word {
+  font-size: 19px;
+}
+.seal-t span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  margin-top: 3px;
+  font-weight: 600;
+}
+.seal-t small {
+  font-size: 8.5px;
+  margin-top: 3px;
+  max-width: 82px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+/*
+ * Aim row: previous target, aim-zone button (#aimbtn, .on when not "any"), next target.
+ * Handlers are ACT.tprev, ACT.aim and ACT.tnext.
+ */
+.tgt-row {
+  display: grid;
+  grid-template-columns: 30px 1fr 30px;
+  gap: 3px;
+}
+.tgt-row button {
+  border: 1px solid var(--line);
+  font-size: 9.5px;
+  color: var(--text);
+  min-height: 32px;
+  border-radius: 2px;
+  background: var(--panel2);
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tgt-row button.on {
+  border-color: var(--neon);
+  color: var(--neon-hi);
+}
+
+/* ---- Fire mode chip ---- */
+/*
+ * The first chip in the list toggles LETHAL / DISABLE (ACT.fireMode). In Disable mode .dis
+ * recolours it blue and shots disable robots instead of killing them.
+ */
+.chip.mode {
+  min-height: 32px;
+  border-color: var(--line);
+  background: none;
+}
+.chip.mode .n {
+  color: var(--hot-hi);
+  letter-spacing: 0.04em;
+}
+.chip.mode.dis {
+  border-color: #7fd6ff;
+}
+.chip.mode.dis .n,
+.chip.mode.dis .p {
+  color: #7fd6ff;
+}

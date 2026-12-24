@@ -1,0 +1,50 @@
+/*
+ * saves.css: extra rules for the save and import/export screen.
+ *
+ * Rendered by ui/saves/screen.js (slot cards, file import, pasted-text import, full backup).
+ * These are small additions on top of .card, .btn and .btnrow from sheets.css and screens.css.
+ */
+
+/* .vh: the real file input behind the "Import a save file" label (ui/saves/screen.js). */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+label.btn {
+  display: block;
+  cursor: pointer;
+}
+/* The paste-save-text box inside a <details> (select text allowed, so users can paste and edit). */
+textarea {
+  font: 12px/16px var(--f-data);
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  padding: 8px;
+  width: 100%;
+  border-radius: 2px;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+  margin-top: 6px;
+}
+details summary {
+  cursor: pointer;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+/* Save slot buttons: taller, about three per line. */
+.slot .btnrow .btn {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 12px;
+  flex: 1 1 28%;
+}
+.btn small.note {
+  font-weight: 400;
+}

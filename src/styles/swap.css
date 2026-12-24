@@ -1,0 +1,106 @@
+/*
+ * swap.css: the "swap parts" comparison cards.
+ *
+ * Rendered by ui/sheets/swap.js (numbers come from engine/swap-preview.js previewSwap). One
+ * .swapcard per candidate part: a header with icon, name and a verdict label, the stat changes
+ * it would cause, warnings, and an expandable full-stats <details>. Builds on .row-like layout
+ * rules of sheets.css and loads after it.
+ */
+
+/* ---- Card ---- */
+/* .best marks the recommended swap with a green border. */
+.swapcard {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  border-radius: 2px;
+  padding: 9px;
+  display: grid;
+  gap: 7px;
+}
+.swapcard.best {
+  border-color: var(--good);
+}
+/* ---- Header and verdict ---- */
+/*
+ * .g/.m/.nm/.sb mirror the .row layout in sheets.css. .vd is the verdict label; its tone class
+ * comes from the VERDICTS table in swap.js: up, mid, down or warn.
+ */
+.swaphead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.swaphead .g {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.swaphead .m {
+  flex: 1;
+  min-width: 0;
+}
+.swaphead .nm {
+  line-height: 16px;
+}
+.swaphead .sb {
+  font-size: 10px;
+  color: var(--dim);
+  line-height: 13px;
+}
+.vd {
+  flex: none;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 3px 5px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  text-align: center;
+  max-width: 76px;
+  line-height: 12px;
+}
+.vd.up {
+  color: var(--good);
+}
+.vd.down {
+  color: var(--bad);
+}
+.vd.warn {
+  color: var(--warn);
+}
+.vd.mid {
+  color: var(--dim);
+}
+/* ---- Stat changes ---- */
+/* One .swapfx line per stat; swap.js adds .up (gain) or .down (loss). */
+.swapfxs {
+  display: grid;
+  gap: 1px;
+}
+.swapfx {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 17px;
+}
+.swapfx b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.swapfx.up {
+  color: var(--good);
+}
+.swapfx.down {
+  color: var(--bad);
+}
+.swapmore summary {
+  font-size: 11px;
+  color: var(--neon);
+  cursor: pointer;
+  min-height: 28px;
+  line-height: 28px;
+}

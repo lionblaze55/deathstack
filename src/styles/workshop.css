@@ -1,0 +1,100 @@
+/*
+ * workshop.css: styles for the BENCH tab (the workshop where parts are combined).
+ *
+ * Rendered by ui/sheets/bench.js (engine side: src/engine/kitbash.js). It reuses .row, .btn and
+ * .note from sheets.css and adds the picked-part highlight, the odds table and bar, and the
+ * result box. Loads after sheets.css so these rules can build on it. Note that .pick has no
+ * matching markup anywhere in src/ at present.
+ */
+
+/* ---- Part selection ---- */
+/*
+ * .pick: grid of icon, text and a trailing control. No code emits this class now.
+ * .row.picked is a part chosen as an input to the combine (bench.js benchPick).
+ */
+.pick {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.row.picked {
+  border-color: var(--neon);
+  box-shadow: inset 3px 0 0 var(--neon);
+}
+/* ---- Odds ---- */
+/*
+ * The five outcome chances of a combine, in the order Jackpot, Upgrade, Worn, Scrap, Burnout.
+ * .oddsbar is a stacked bar of the same five; each <i> gets its width and colour inline.
+ */
+.odds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.odds div {
+  background: var(--panel);
+  padding: 5px 3px;
+  text-align: center;
+  min-width: 0;
+}
+.odds small {
+  display: block;
+  font-size: 9px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.odds b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.oddsbar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--panel2);
+}
+.oddsbar i {
+  display: block;
+  height: 100%;
+}
+/* ---- Result box ---- */
+/*
+ * .outcome gets a second class from the roll result: jackpot, success, burn (coloured
+ * below) or side, refund (default look). benchOutcomeHTML in bench.js builds it.
+ */
+.outcome {
+  border: 1px solid var(--line);
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  background: var(--panel2);
+  border-radius: 2px;
+}
+.outcome h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.outcome.jackpot {
+  border-color: var(--warn);
+}
+.outcome.jackpot h3 {
+  color: var(--warn);
+}
+.outcome.success {
+  border-color: var(--good);
+}
+.outcome.success h3 {
+  color: var(--good);
+}
+.outcome.burn {
+  border-color: var(--bad);
+}
+.outcome.burn h3 {
+  color: var(--bad);
+}
