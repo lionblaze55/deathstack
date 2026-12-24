@@ -1,0 +1,141 @@
+/*
+ * base.css: global resets, the page frame (#app) and small shared pieces.
+ *
+ * Covers the [hidden] rule, box-sizing, button/focus defaults, the #app flex column that holds
+ * the HUD, map stage and deck (see shell.html), safe-area padding for notched phones, and the
+ * tiny utility classes .pix, .portrait, .rowicon and .pill. Layout changes per screen shape are
+ * in responsive.css, which loads last. Colours come from tokens.css.
+ */
+
+/* ---- Resets ---- */
+/*
+ * !important so the hidden attribute still wins over rules like display: flex/grid on
+ * the same element (for example #tilepop, #train, #sheet and #screen are toggled this way).
+ */
+[hidden] {
+  display: none !important;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+/*
+ * The app never scrolls the page itself: the sheets, screens and chip list scroll inside.
+ * Background and text colour here are hard-coded (not tokens) so the area outside #app is dark
+ * before skins apply. 13px is the base text size; most components set their own size.
+ */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #08060f;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  font-family: var(--f-data);
+  color: #ece8ff;
+  font-size: 13px;
+}
+/*
+ * Buttons are unstyled: each component (.btn, .chip, .row, ...) draws its own look.
+ * touch-action: manipulation removes the double-tap-zoom delay on phones.
+ */
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Keyboard focus ring (not shown for mouse or touch taps). */
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--neon-hi);
+  outline-offset: 1px;
+}
+/* ---- App frame ---- */
+/*
+ * Built in shell.html; ui/core.js sets data-skin and toggles .lefty (left-handed layout) and
+ * ui/play/training.js toggles .training. It is a column: #hud, #stage (takes the free space),
+ * #deck. responsive.css turns it into a grid for landscape and wide screens.
+ * padding-left/right use env(safe-area-inset-*) so content clears a phone notch in landscape.
+ * (The top and bottom insets are handled by the pieces that touch those edges: #deck, .sheet-box
+ * and the .scr-in/.walk screen wrappers.) user-select is off so dragging the map or dial does
+ * not select text; text areas and documents turn it back on.
+ */
+#app {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Shared small pieces ---- */
+/* Rendered by art/icons.js, ui/format.js and the sheets that show a robot or part. */
+/* .pix is a canvas or img of pixel art: nearest-neighbour scaling keeps it crisp. */
+.pix {
+  image-rendering: pixelated;
+  display: block;
+  flex: none;
+}
+/*
+ * .portrait: sprite plus text next to each other
+ * (ui/hooks.js, ui/sheets/robot.js, rig.js, machines.js).
+ */
+.portrait {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.portrait .pix {
+  background: var(--ink);
+  border: 1px solid var(--line);
+  padding: 3px;
+  box-sizing: content-box;
+}
+/* .rowicon: 26px icon box. No JavaScript in src/ currently emits this class. */
+.rowicon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+/*
+ * .pill: small action buttons in the tile popup (#tilepop, built in ui/play/map-input.js).
+ * .dim is the quiet variant, .fire the red one (not used by that popup at present).
+ * min-height 36px keeps it a usable touch target.
+ */
+.pill {
+  padding: 0 11px;
+  min-height: 36px;
+  border: 1px solid var(--neon);
+  color: var(--neon-hi);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+  border-radius: 2px;
+  flex: none;
+}
+.pill.dim {
+  border-color: var(--line);
+  color: var(--dim);
+  font-weight: 400;
+}
+.pill.fire {
+  background: var(--hot);
+  border-color: var(--hot-hi);
+  color: #fff;
+}

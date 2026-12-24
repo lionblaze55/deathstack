@@ -1,0 +1,254 @@
+/*
+ * dial.css: the movement dial (#helm) and the SVG parts drawn inside it.
+ *
+ * The dial is an 8-wedge ring around a centre hub. ui/play/dial.js buildHelm() writes the SVG
+ * once (rim, 72 rim ticks, wedges .wg, hub); drawHelm() then re-labels it each refresh by
+ * setting each wedge class to "wg w-<kind>" (plus .active under the thumb) and setting the hub
+ * text. Pointer handling (tap to step, hold to repeat, slide to steer) is also in dial.js.
+ * ui/screens/walkthrough.js draws a non-interactive copy of the same markup for the manual, and
+ * adds .demo-sel to the selected wedge, so these rules serve both.
+ *
+ * The w-<kind> rules recolour a wedge by what is on that tile: open floor has no rule (default
+ * look). Where w-<kind> changes fill it also hides the direction chevron.
+ * The last rules in this file style #seal.dis (they belong to the fire button in deck.css).
+ */
+
+/* ---- Dial frame ---- */
+/*
+ * "helm" is the internal name for the movement dial. grid-row/column place it bottom-right of the
+ * deck grid; #app.lefty (deck.css) and responsive.css move it. touch-action: none so dragging on
+ * the dial never scrolls the page.
+ */
+#helm {
+  position: relative;
+  width: var(--dial);
+  height: var(--dial);
+  touch-action: none;
+  grid-row: 2;
+  grid-column: 2;
+}
+#helm svg {
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  display: block;
+  overflow: visible;
+}
+/* ---- Rim and wedge parts ---- */
+/* overflow: visible on the svg lets the rim glow (drop-shadow) draw outside the box. */
+.rim {
+  fill: var(--panel2);
+  stroke: var(--neon);
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 3px var(--neon));
+}
+.rim-tick {
+  stroke: var(--neon);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+/*
+ * .wedge is the clickable pie slice; .chev the direction arrow; .wl the glyph; .wp a hit chance %;
+ * .wimg a robot sprite shown on the wedge. Text and images ignore the pointer so the wedge
+ * receives the touch.
+ */
+.wedge {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: fill 0.08s;
+}
+.chev {
+  fill: var(--neon);
+  opacity: 0.85;
+}
+.wl {
+  font-family: var(--f-data);
+  font-size: 19px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--text);
+  pointer-events: none;
+}
+.wp {
+  font-family: var(--f-data);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--neon-hi);
+  pointer-events: none;
+}
+/* ---- Wedge kinds (class w-<kind>, set in dial.js drawHelm) ---- */
+/*
+ * wall: solid tile.  unknown: unexplored.  foe: hostile robot (red, shows hit chance).
+ * civ: neutral robot.  ally: friendly robot.  item: part or scrap on the floor.  mach: machine.
+ * door: doorway.  up: stairs up.  trap: a seen trap.  block: tile you cannot enter (vault
+ * wall, capacitor/lamp machines).  gut: a disabled robot you can strip (at the end of this file).
+ */
+.w-wall .wedge {
+  fill: var(--ink);
+}
+.w-wall .chev {
+  display: none;
+}
+.w-unknown .chev {
+  opacity: 0.3;
+}
+.wimg {
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.w-foe .wedge {
+  fill: var(--hot);
+}
+.w-foe .chev {
+  display: none;
+}
+.w-foe .wl {
+  fill: #fff;
+}
+.w-foe .wp {
+  fill: #fff;
+}
+.w-civ .wedge {
+  fill: var(--panel2);
+}
+.w-civ .chev {
+  display: none;
+}
+.w-ally .wedge {
+  fill: color-mix(in srgb, var(--aux) 30%, var(--panel));
+}
+.w-ally .chev {
+  display: none;
+}
+.w-item .wedge {
+  fill: color-mix(in srgb, var(--neon) 26%, var(--panel));
+}
+.w-item .chev {
+  display: none;
+}
+.w-item .wl {
+  fill: var(--neon-hi);
+}
+.w-mach .wedge {
+  fill: color-mix(in srgb, var(--aux) 22%, var(--panel));
+}
+.w-mach .chev {
+  display: none;
+}
+.w-mach .wl {
+  fill: var(--aux);
+}
+.w-door .chev {
+  fill: var(--aux);
+}
+.w-up .wedge {
+  fill: color-mix(in srgb, var(--good) 34%, var(--panel));
+}
+.w-up .chev {
+  display: none;
+}
+.w-up .wl {
+  fill: var(--good);
+}
+.w-trap .wedge {
+  fill: color-mix(in srgb, var(--warn) 26%, var(--panel));
+}
+.w-trap .chev {
+  display: none;
+}
+.w-trap .wl {
+  fill: var(--warn);
+}
+.w-block .wedge {
+  fill: var(--ink);
+}
+.w-block .chev {
+  display: none;
+}
+.w-block .wl {
+  fill: var(--warn);
+}
+/*
+ * .active: the wedge currently under the thumb (setActiveWedge in dial.js). Highlights over
+ * any kind.
+ */
+.wg.active .wedge {
+  fill: var(--neon);
+}
+.wg.active .chev {
+  fill: var(--ink);
+}
+.wg.active .wl {
+  fill: var(--ink);
+}
+/* ---- Centre hub ---- */
+/*
+ * Shows the current wait/act label (.hubt, e.g. WAIT) and a sub-label (.hubs), set from
+ * hubInfo() in dial.js. .hub-a on the group means an action is available (inverted
+ * colours); .pressed-hub is applied while the finger is down.
+ */
+.hub {
+  fill: var(--panel2);
+  stroke: var(--neon);
+  stroke-width: 1.6;
+}
+.hub-a .hub {
+  fill: var(--neon);
+}
+.hub-a .hubt,
+.hub-a .hubs {
+  fill: var(--ink);
+}
+.pressed-hub .hub {
+  fill: var(--neon-hi);
+}
+.hubt {
+  font-family: var(--f-data);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--neon-hi);
+  letter-spacing: 0.04em;
+}
+.hubs {
+  font-family: var(--f-data);
+  font-size: 9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--dim);
+}
+
+/* ---- Disable fire mode and disabled robots ---- */
+/* Blue fill for the fire button when Disable mode is on and a shot is available. */
+#seal.dis:not(.none) .wax {
+  fill: #2277b8;
+}
+#seal.dis.pressed:not(.none) .wax {
+  fill: #3a9be0;
+}
+/*
+ * w-gut: wedge of a disabled robot (label GUT); the hub then offers GUT, opening
+ * ui/sheets/gut.js.
+ */
+.w-gut .wedge {
+  fill: color-mix(in srgb, #7fd6ff 28%, var(--panel));
+}
+.w-gut .chev {
+  display: none;
+}
+.w-gut .wl,
+.w-gut .wp {
+  fill: #7fd6ff;
+}
+
+/* Walkthrough only: outlines the wedge whose explanation is showing (ui/screens/walkthrough.js). */
+.wg.demo-sel .wedge {
+  stroke: var(--neon-hi);
+  stroke-width: 3;
+}

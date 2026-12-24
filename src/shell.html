@@ -1,0 +1,104 @@
+<!--
+  shell.html: the page template. It has no game logic: it holds the fixed DOM skeleton that the
+  JavaScript fills in, plus two placeholders. build.py substitutes the CSS and JS placeholders
+  (src/styles/*.css and the client and engine scripts, in the order of src/manifest.json),
+  wraps the result in a doctype, html and body, and writes dist/index.html and dist/web/. Do not rename the placeholders or add a second copy of either.
+  Element ids below are looked up by the JS with $(id) (ui/core.js), so renaming one means
+  renaming it in the scripts too. Each region says which file fills it.
+  Buttons with a data-a attribute are routed by one click listener to ACT handlers: "tab:rack"
+  calls ACT.tab with the argument "rack" (see ui/play/controls.js).
+-->
+<title>Deathstack</title>
+<meta charset="utf-8">
+<!-- viewport-fit=cover lets the page draw under notches; the CSS then pads with the safe-area
+     insets (env function). maximum-scale=1 and user-scalable=no turn off pinch zoom. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08060f">
+<!-- All stylesheets are inlined here at build time, in the order of the "styles" list in
+     src/manifest.json. -->
+<style>/*__CSS__*/</style>
+<!-- #app is the whole game. ui/core.js applyCfg() sets data-skin (colour scheme) and the lefty
+     class. Its children, top to bottom: HUD, map stage, side panel (wide screens only), deck,
+     sheet, screen. -->
+<div id="app" data-skin="neon">
+  <!-- HUD: floor name, turn counter, Exposure meter (id scr; internal name scrutiny), four
+       gauges and the RIG strip of part ticks. All filled by refreshNow() in ui/play/hud.js.
+       Styles: src/styles/hud.css. -->
+  <section id="hud" aria-label="Status">
+    <div class="hud-top">
+      <div class="hud-floor" id="hud-floor"></div>
+      <span class="hud-time" id="hud-time"></span>
+      <button class="scr" id="scr" data-a="hudInfo:scr" aria-label="Wanted level"></button>
+    </div>
+    <div class="gauges">
+      <button class="gauge g-core" id="g-core" data-a="hudInfo:core"><span class="lbl"><span>CORE</span><b></b></span><span class="bar" style="display:block"><i></i></span></button>
+      <button class="gauge g-en" id="g-en" data-a="hudInfo:energy"><span class="lbl"><span>ENRG</span><b></b></span><span class="bar" style="display:block"><i></i></span></button>
+      <button class="gauge g-mat" id="g-mat" data-a="hudInfo:scrap"><span class="lbl"><span>SCRP</span><b></b></span><span class="bar" style="display:block"><i></i></span></button>
+      <button class="gauge g-heat" id="g-heat" data-a="hudInfo:heat"><span class="lbl"><span>HEAT</span><b></b></span><span class="bar" style="display:block"><i></i></span></button>
+    </div>
+    <button id="strip" data-a="tab:rack" aria-label="Open rig"></button>
+  </section>
+  <!-- Map stage: the game canvas and the overlays on top of it. Styles: src/styles/stage.css.
+       map is drawn by render/map.js (on the canvas found by render/view.js) and gets its touch
+       input from ui/play/map-input.js. ticker (last log lines) is filled by ui/play/hud.js.
+       tilepop (tap a tile) is filled by ui/play/map-input.js. train (tutorial strip) is filled
+       by ui/play/training.js. toast (messages and coach tips) is filled by ui/toast.js. -->
+  <main id="stage">
+    <canvas id="map" aria-label="Game map"></canvas>
+    <div id="ticker" aria-live="polite"></div>
+    <div id="tilepop" hidden></div>
+    <div id="train" hidden></div>
+    <div id="toast"></div>
+  </main>
+  <!-- Side panel, shown only on wide screens (src/styles/responsive.css): rig summary and log,
+       filled by drawSide() in ui/play/hud.js, which skips it while it is hidden. -->
+  <aside id="side"></aside>
+  <!-- Control deck. Styles: src/styles/deck.css and dial.css. Three parts follow: the tab bar,
+       the arms area and the movement dial. -->
+  <section id="deck" aria-label="Controls">
+    <!-- Tab bar: seven buttons, each opening a sheet through ACT.tab (ui/play/controls.js). tab-
+         rack-dot is the "spare part fits an empty slot" marker, toggled by ui/play/hud.js. -->
+    <nav id="tabs">
+      <button data-a="tab:rack">RIG<span class="dot" id="tab-rack-dot" hidden></span></button>
+      <button data-a="tab:bag">BAG</button>
+      <button data-a="tab:bench">BENCH</button>
+      <button data-a="tab:map">MAP</button>
+      <button data-a="tab:file">DATA</button>
+      <button data-a="tab:log">LOG</button>
+      <button data-a="tab:menu" aria-label="Settings">SET</button>
+    </nav>
+    <!-- Arms area. chips: the fire-mode chip and one chip per weapon, built by drawChips() in
+         ui/play/targeting.js. trigger: the hex fire button (seal) with its target and aim row.
+         The seal label is written by drawSeal() in ui/play/targeting.js, and press and hold
+         handling is bindSeal() in ui/play/controls.js. The aim row buttons are ACT.tprev,
+         ACT.aim, ACT.tnext. -->
+    <div id="arms">
+      <div id="chips"></div>
+      <div id="trigger">
+        <div id="seal" role="button" tabindex="0" aria-label="Fire">
+          <svg viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path class="wax" d="M0-47 41-23.5V23.5L0 47-41 23.5V-23.5Z"></path>
+            <path class="ringw" d="M0-39 34-19.5V19.5L0 39-34 19.5V-19.5Z"></path>
+          </svg>
+          <div class="seal-t"></div>
+        </div>
+        <div class="tgt-row">
+          <button data-a="tprev" aria-label="Previous target">◂</button>
+          <button id="aimbtn" data-a="aim"></button>
+          <button data-a="tnext" aria-label="Next target">▸</button>
+        </div>
+      </div>
+    </div>
+    <!-- Movement dial ("helm" is the internal name). Empty here: buildHelm() in ui/play/dial.js
+         writes its SVG at boot and drawHelm() updates it. -->
+    <div id="helm" role="group" aria-label="Movement dial"></div>
+  </section>
+  <!-- Bottom sheet container, hidden until openSheet() in ui/sheets/sheet.js fills it. -->
+  <div id="sheet" hidden></div>
+  <!-- Full-screen page container (title, creator, saves, walkthrough...), filled by showScreen() in
+       ui/screens/screen.js. Covers everything else while it has content. -->
+  <div id="screen" hidden></div>
+</div>
+<!-- All game code is inlined here at build time: engine files first, then client files, as
+     listed in src/manifest.json. There are no modules; everything shares one global scope. -->
+<script>/*__JS__*/</script>

@@ -1,0 +1,224 @@
+/*
+ * responsive.css: layout changes for different screen shapes. Loads last on purpose.
+ *
+ * Base layout (portrait phone): #app is a column (hud, stage, deck). Here:
+ *   1. landscape phone (height up to 520px): three columns, arms | map | dial, with the tab bar
+ *      floating along the bottom of the map. #deck uses display: contents so its children
+ *      (#tabs, #arms, #helm) become grid items of #app.
+ *   2. wide screens (900px+ wide, taller than 520px): map on the left, a 390px right column with
+ *      HUD, a side panel (#side: rig and log, filled by drawSide in ui/play/hud.js) and deck.
+ *   3. small tweaks: reduced motion, very narrow portrait phones, training strip in landscape.
+ * Because this file is last, equal-specificity rules here override the earlier files. The class
+ * and id owners are in hud.css, stage.css, deck.css, dial.css and sheets.css.
+ */
+
+/* ---- Landscape phone: map between the two thumbs ---- */
+/*
+ * Columns: 200px arms (weapons and fire button), the map, then the dial. Left-handed mode swaps
+ * the outer two. Safe-area insets are added to the tab bar offsets because the tab bar is
+ * position: absolute and so ignores the padding on #app.
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --dial: 158px;
+  }
+  #app {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) var(--dial);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #app.lefty {
+    grid-template-columns: var(--dial) minmax(0, 1fr) 200px;
+  }
+  #hud {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    grid-template-columns: minmax(230px, 1.2fr) minmax(0, 1.8fr) minmax(90px, 0.9fr);
+    align-items: center;
+    column-gap: 10px;
+    padding: 3px 8px;
+  }
+  #strip {
+    min-height: 0;
+  }
+  #stage {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  #deck {
+    display: contents;
+  }
+  #tabs {
+    position: absolute;
+    z-index: 5;
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: calc(200px + env(safe-area-inset-left, 0px));
+    right: calc(var(--dial) + env(safe-area-inset-right, 0px));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  #app.lefty #tabs {
+    left: calc(var(--dial) + env(safe-area-inset-left, 0px));
+    right: calc(200px + env(safe-area-inset-right, 0px));
+  }
+  #tabs button {
+    min-height: 34px;
+  }
+  #stage {
+    padding-bottom: 34px;
+  }
+  #arms {
+    grid-column: 1;
+    grid-row: 2;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 124px;
+    background: var(--panel);
+    padding: 5px;
+    border-right: 1px solid var(--line);
+  }
+  #helm {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: end;
+    height: var(--dial);
+  }
+  #app.lefty #arms {
+    grid-column: 3;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px;
+  }
+  #app.lefty #helm {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #app.lefty #chips {
+    order: 0;
+  }
+  .sheet-box {
+    max-height: 96%;
+  }
+}
+/* ---- Wide screens: map plus side column ---- */
+/*
+ * The map spans all three rows of column 1. #sheet becomes a 460px panel on the right instead of a
+ * bottom sheet, and the ticker is hidden because #side shows the log. The side panel is
+ * display: none by default (rule further down) and forced on here with !important.
+ */
+@media (min-width: 900px) and (min-height: 521px) {
+  #app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #hud {
+    grid-column: 2;
+    grid-row: 1;
+    border-left: 1px solid var(--line);
+  }
+  #stage {
+    grid-column: 1;
+    grid-row: 1 / 4;
+  }
+  #deck {
+    grid-column: 2;
+    grid-row: 3;
+    border-left: 1px solid var(--line);
+  }
+  #side {
+    display: block !important;
+    grid-column: 2;
+    grid-row: 2;
+    overflow-y: auto;
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    padding: 8px;
+    font-size: 11.5px;
+  }
+  #sheet {
+    left: auto;
+    width: 460px;
+    right: 0;
+  }
+  .sheet-box {
+    max-height: 100%;
+    height: 100%;
+  }
+  #ticker {
+    display: none;
+  }
+}
+/* ---- Small tweaks ---- */
+/*
+ * Short portrait screens ask for a 150px dial (see the --dial note in tokens.css: the value set by
+ * ui/core.js applyCfg() takes precedence over this).
+ */
+@media (max-height: 640px) and (orientation: portrait) {
+  :root {
+    --dial: 150px;
+  }
+}
+/* Hidden unless the wide-screen media query above turns it on. */
+#side {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/*
+ * Very narrow phones: keep room for the weapon list by shrinking the fire button column (112px to
+ * 82px), the aim row and the button text.
+ */
+@media (max-width: 359px) and (orientation: portrait) {
+  #arms {
+    grid-template-columns: minmax(0, 1fr) 82px;
+    gap: 4px;
+    padding-left: 5px;
+  }
+  #app.lefty #arms {
+    grid-template-columns: 82px minmax(0, 1fr);
+    padding-right: 5px;
+  }
+  #tabs button {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+  .tgt-row {
+    grid-template-columns: 20px 1fr 20px;
+    gap: 2px;
+  }
+  .tgt-row button {
+    font-size: 8px;
+  }
+  .seal-t b {
+    font-size: 20px;
+  }
+  .seal-t b.word {
+    font-size: 15px;
+  }
+  .seal-t span {
+    font-size: 7.5px;
+    letter-spacing: 0;
+  }
+  .seal-t small {
+    display: none;
+  }
+}
+
+/*
+ * Training strip (#train, training.css) sits above the landscape tab bar; toasts rise above
+ * the strip.
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+  #train {
+    bottom: 40px;
+  }
+  #app.training #toast {
+    bottom: 96px;
+  }
+}

@@ -1,0 +1,538 @@
+/*
+ * sheets.css: the bottom sheet (#sheet) and the shared building blocks used inside sheets.
+ *
+ * ui/sheets/sheet.js openSheet(render) fills #sheet with .sheet-box (header .sheet-h, scrolling
+ * body .sheet-b); every file in ui/sheets/ builds its body from the classes below. Several of
+ * these blocks (.btn, .btnrow, .card, .note, .tag) are also used by the full screens in
+ * ui/screens/ and ui/saves/. Part-detail pieces (.stats, .ibar, .card, .tag) are
+ * emitted by ui/format.js. Colours come from tokens.css. On wide screens responsive.css turns
+ * #sheet into a right-hand panel.
+ */
+
+/* ---- Sheet frame ---- */
+/*
+ * #sheet covers the whole app (z-index 40, above the deck and #screen). The dim
+ * backdrop is its own background; justify-content: flex-end pins .sheet-box to the bottom.
+ * It is shown and hidden through the [hidden] attribute.
+ */
+#sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(4, 7, 8, 0.55);
+}
+/*
+ * padding-bottom keeps the last row above the phone home indicator.
+ * min-height 40% stops short sheets from collapsing into a thin strip.
+ */
+.sheet-box {
+  background: var(--panel);
+  border-top: 2px solid var(--neon);
+  max-height: 88%;
+  min-height: 40%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* ---- Sheet header and body ---- */
+/*
+ * Header: title (h2, with optional <small> subtitle) and the close button. Body: scrolls on
+ * its own (.sheet-b); touch-action: pan-y and overscroll-behavior: contain stop a drag at the
+ * end of the list from scrolling or reloading the page behind it.
+ */
+.sheet-h {
+  display: flex;
+  align-items: center;
+  padding: 8px 8px 8px 14px;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.sheet-h h2 {
+  margin: 0;
+  font: 700 19px/1.1 var(--f-display);
+  color: var(--neon-hi);
+  flex: 1;
+  min-width: 0;
+  letter-spacing: 0.02em;
+}
+.sheet-h h2 small {
+  display: block;
+  font: 400 11px/1.3 var(--f-data);
+  color: var(--dim);
+  margin-top: 2px;
+  letter-spacing: 0;
+}
+.close-x {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 19px;
+  color: var(--neon);
+  flex: none;
+}
+.sheet-b {
+  overflow-y: auto;
+  padding: 10px 14px 14px;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+/* flex: none stops the column-flex body from squashing its children when content overflows. */
+.sheet-b > * {
+  flex: none;
+}
+.sheet-b p {
+  margin: 0;
+  line-height: 19px;
+}
+/* ---- Buttons ---- */
+/*
+ * .btn is the standard 44px-high button. .alt quiet, .go filled primary, .danger red outline.
+ * .btnrow wraps several buttons in a row that share the width.
+ */
+.btn {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--neon);
+  color: var(--neon-hi);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: center;
+  border-radius: 2px;
+  font-size: 13px;
+}
+.btn.alt {
+  border-color: var(--line);
+  color: var(--text);
+  font-weight: 400;
+}
+.btn.go {
+  background: var(--neon);
+  color: var(--ink);
+}
+.btn.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.btn[disabled] {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.btnrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.btnrow .btn {
+  flex: 1 1 auto;
+}
+/* ---- Section headings and stat grids ---- */
+/*
+ * .sec is a small caps section title with an optional right-aligned <b> count.
+ * .stats is a 3-column grid of label/value cells (ui/format.js statRows); the 1px gap shows the
+ * background (--line) as grid lines. .up and .down colour a changed value.
+ */
+.sec {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.13em;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sec b {
+  color: var(--neon);
+  font-weight: 600;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.stats div {
+  background: var(--panel);
+  padding: 5px 7px;
+  min-width: 0;
+}
+.stats small {
+  display: block;
+  font-size: 9.5px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stats b {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.stats .up {
+  color: var(--good);
+}
+.stats .down {
+  color: var(--bad);
+}
+.stats em {
+  font-style: normal;
+  font-size: 10px;
+  margin-left: 3px;
+}
+/* ---- Rows (parts, robots, machines) ---- */
+/*
+ * .row is a full-width tap target: .g icon box, .m text block (.nm name, .sb sub-line), .pr right
+ * side figure. States: .off (part switched off), .empty (empty slot placeholder), .sel (expanded).
+ * .ibar is the thin integrity bar under a row (ui/format.js ibar). Used in ui/sheets/rig.js,
+ * bag.js, bench.js, robot.js, gut.js and machines.js.
+ */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  padding: 7px 8px;
+  min-height: 48px;
+  text-align: left;
+  width: 100%;
+  background: var(--panel2);
+  border-radius: 2px;
+}
+.row .g {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  font-weight: 600;
+  flex: none;
+  font-size: 14px;
+  border-radius: 2px;
+}
+.row .m {
+  flex: 1;
+  min-width: 0;
+}
+.row .m .nm {
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row .m .sb {
+  font-size: 10px;
+  color: var(--dim);
+  line-height: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row .pr {
+  font-weight: 600;
+  color: var(--neon-hi);
+  flex: none;
+}
+.row.off {
+  opacity: 0.55;
+}
+.row.empty {
+  border-style: dashed;
+  background: none;
+  color: var(--dim);
+  min-height: 36px;
+  font-size: 12px;
+}
+.row.sel {
+  border-color: var(--neon);
+}
+.ibar {
+  height: 3px;
+  background: var(--ink);
+  margin-top: 3px;
+  position: relative;
+}
+.ibar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+/*
+ * .toggle: small ON/OFF button on a rig row (ui/sheets/rig.js); .on green, .oc is the OC
+ * (overclock) button.
+ */
+.toggle {
+  flex: none;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 8px;
+  min-height: 34px;
+  min-width: 40px;
+  border: 1px solid var(--line);
+  letter-spacing: 0.05em;
+  color: var(--dim);
+  border-radius: 2px;
+}
+.toggle.on {
+  border-color: var(--good);
+  color: var(--good);
+}
+.toggle.oc {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+/* ---- Cards, notes and tags ---- */
+/*
+ * .card: bordered block for part details (ui/format.js partCard), machines and save slots.
+ * .fl is flavour text in the document font; .prov is the provenance line (where the part
+ * came from).
+ * .note is small dim help text; log colour classes (lg-*, stage.css) are added to recolour it.
+ * .tag is a small outlined label that takes its colour from the element (currentColor).
+ */
+.card {
+  border: 1px solid var(--line);
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  background: var(--panel2);
+  border-radius: 2px;
+}
+.card h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+.card h3 small {
+  display: block;
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 11px;
+  margin-top: 1px;
+}
+.card .fl {
+  font-family: var(--f-doc);
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--text);
+  opacity: 0.9;
+}
+.card .prov {
+  font-size: 11px;
+  color: var(--dim);
+}
+.card .prov b {
+  color: var(--neon);
+  font-weight: 400;
+}
+.note {
+  font-size: 11px;
+  color: var(--dim);
+  line-height: 16px;
+}
+.tag {
+  display: inline-block;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  padding: 0 4px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
+/* ---- Settings controls ---- */
+/*
+ * .seg is a segmented choice (settings, bench filters): the .on button is the current choice.
+ * .setrow stacks a label, the control and help text.
+ */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.seg button {
+  padding: 6px 10px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  flex: 1 1 auto;
+  border-radius: 2px;
+}
+.seg button.on {
+  border-color: var(--neon);
+  color: var(--neon-hi);
+  background: var(--panel2);
+  font-weight: 600;
+}
+.setrow {
+  display: grid;
+  gap: 5px;
+}
+.setrow label {
+  font-size: 12px;
+}
+.setrow small {
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 15px;
+}
+/* ---- Documents and terminal ---- */
+/*
+ * .doc: a story data shard (ui/sheets/data.js, machines.js). Uses the --shard colours and the
+ * document font; white-space: pre-line on paragraphs keeps the line breaks in the story text.
+ * User-select is enabled so players can copy text. .k is the small label line above the title.
+ */
+.doc {
+  background: var(--shard);
+  color: var(--shard-ink);
+  font-family: var(--f-doc);
+  padding: 14px 14px 16px;
+  font-size: 14.5px;
+  line-height: 22px;
+  user-select: text;
+  -webkit-user-select: text;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--neon);
+  max-width: 62ch;
+  position: relative;
+}
+.doc .k {
+  font-family: var(--f-data);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--aux);
+}
+.doc h3 {
+  margin: 2px 0 10px;
+  font: 700 20px/24px var(--f-display);
+  color: var(--neon-hi);
+}
+.doc p {
+  margin: 0 0 10px;
+  white-space: pre-line;
+  line-height: 22px;
+}
+.doc p:last-child {
+  margin-bottom: 0;
+}
+.doc .who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+/* .term: terminal output box with fixed colours that do not change with the skin. */
+.term {
+  background: #05030a;
+  color: #8bf0ff;
+  border: 1px solid var(--line);
+  padding: 9px;
+  font-size: 12px;
+  line-height: 17px;
+  min-height: 66px;
+  white-space: pre-wrap;
+  border-radius: 2px;
+}
+.term b {
+  color: #fff;
+  font-weight: 600;
+}
+.term .ok {
+  color: #5dffb0;
+}
+.term .no {
+  color: #ff4560;
+}
+/* ---- Floor map sheet ---- */
+/*
+ * Canvas #fullmap (ui/sheets/survey.js, 384x384 drawing buffer) scaled to a square no bigger
+ * than 52% of the dynamic viewport height, so the legend and buttons stay on screen.
+ */
+.mapwrap {
+  display: flex;
+  justify-content: center;
+}
+#fullmap {
+  touch-action: none;
+  background: #000;
+  display: block;
+  width: min(100%, 52dvh);
+  aspect-ratio: 1;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+/* ---- Breakdown and log lines ---- */
+/*
+ * .bd: two-column label/value breakdown of a hit chance or crafting odds (ui/sheets/robot.js,
+ * bench.js); .tot is its total row. .logline: one log entry with a dim turn stamp <span>
+ * (ui/sheets/log.js and the wide-screen side panel in ui/play/hud.js).
+ */
+.bd {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 12px;
+  line-height: 19px;
+}
+.bd b {
+  font-weight: 600;
+  text-align: right;
+}
+.bd .tot {
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--neon-hi);
+  margin-top: 2px;
+  padding-top: 2px;
+}
+.logline {
+  font-size: 11.5px;
+  line-height: 16px;
+  padding: 2px 0;
+  border-bottom: 1px dotted var(--line);
+  user-select: text;
+  -webkit-user-select: text;
+  word-break: break-word;
+}
+.logline span {
+  color: var(--dim);
+  margin-right: 5px;
+}
+
+/* ---- Update popup and About (ui/updates.js, ui/sheets/settings.js) ---- */
+.update-notes {
+  white-space: pre-line;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.about a {
+  color: var(--neon-hi);
+}

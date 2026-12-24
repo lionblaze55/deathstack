@@ -1,0 +1,163 @@
+/*
+ * stage.css: the map area (#stage in shell.html) and what floats over it.
+ *
+ * Holds the game canvas (#map, drawn by render/map.js and driven by ui/play/map-input.js), the
+ * two-line message ticker, toasts and coach tips (ui/toast.js), and the tap-a-tile popup
+ * (#tilepop, map-input.js). The training strip (#train) is styled in training.css. The .lg-*
+ * colours are the log-category classes used for ticker, log and note lines throughout the UI.
+ */
+
+/* ---- Stage and map canvas ---- */
+/* min-height: 0 lets this flex child shrink so the canvas never pushes the deck off screen. */
+#stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+}
+/* CRT scanline overlay: one dark line every 3px. pointer-events: none lets taps reach the map. */
+#stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.13) 2px 3px
+  );
+}
+#app[data-skin="daylight"] #stage::after {
+  display: none;
+}
+
+/* touch-action: none stops the browser scrolling or zooming; map-input.js handles the gestures. */
+#map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  display: block;
+}
+/* ---- Ticker ---- */
+/*
+ * The last two log lines (hud.js refreshNow), over a fade from the background colour so text
+ * stays readable on the map. pointer-events: none; hidden on wide screens (responsive.css),
+ * where the side panel shows the full log instead.
+ */
+#ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 4px 8px 12px;
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ink) 88%, transparent),
+    transparent
+  );
+}
+#ticker div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ---- Log categories ---- */
+/*
+ * Class name is "lg-" plus the log entry category (G.log[].cat). The classes are applied by
+ * ui/play/hud.js (ticker, side panel), ui/sheets/log.js, and by notes in sheets and screens.
+ */
+.lg-bad {
+  color: var(--bad);
+}
+.lg-good {
+  color: var(--good);
+}
+.lg-warn {
+  color: var(--warn);
+}
+.lg-story {
+  color: var(--neon-hi);
+}
+.lg-sys {
+  color: var(--dim);
+}
+/* ---- Toasts and coach tips ---- */
+/*
+ * #toast is the stack container, bottom-aligned over the map. Its children are .toast boxes
+ * from ui/toast.js; .coach adds a dismiss button (ACT.dismiss). pointer-events: none on the
+ * container keeps map taps working around the boxes, while each .toast re-enables them.
+ */
+#toast {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  gap: 6px;
+  pointer-events: none;
+  justify-items: center;
+}
+.toast {
+  background: var(--panel);
+  border: 1px solid var(--neon);
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  max-width: 460px;
+  pointer-events: auto;
+  border-radius: 2px;
+}
+.toast.coach {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.toast.coach b {
+  color: var(--neon-hi);
+  flex: 1;
+  font-weight: 400;
+}
+.toast.coach button {
+  padding: 4px 8px;
+  color: var(--neon);
+  border: 1px solid var(--line);
+  flex: none;
+  min-height: 30px;
+}
+/* ---- Tile popup ---- */
+/*
+ * Action buttons for a tapped map tile (GO, AIM, INFO, close), shown by map-input.js. top: 40px
+ * places it just below the ticker lines.
+ */
+#tilepop {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 40px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 6px 5px 9px;
+  font-size: 12px;
+  border-radius: 2px;
+}
+#tilepop .t {
+  flex: 1;
+  min-width: 0;
+  line-height: 15px;
+}
+#tilepop .t small {
+  display: block;
+  color: var(--dim);
+  font-size: 10px;
+}

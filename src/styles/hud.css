@@ -1,0 +1,199 @@
+/*
+ * hud.css: the status bar at the top of the screen (#hud in shell.html).
+ *
+ * Floor name and turn counter, the Exposure (wanted level, internal "scrutiny") meter button,
+ * four gauges (CORE, ENRG, SCRP, HEAT) and the RIG strip of part-integrity ticks. All of it is
+ * filled in by refreshNow() in ui/play/hud.js, which sets text and widths and toggles the
+ * .low and .hot classes. Tapping a gauge fires ACT.hudInfo, and the strip opens the RIG tab.
+ * Landscape and wide-screen placement of #hud is in responsive.css.
+ */
+
+/* ---- HUD frame ---- */
+/* flex: none keeps the bar at its natural height while #stage takes the rest. */
+#hud {
+  flex: none;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding: 5px 8px 4px;
+  display: grid;
+  gap: 3px;
+}
+/* ---- Top row: floor, turn counter, Exposure ---- */
+/* Floor name flexes and truncates with an ellipsis; turn counter and the meter never wrap. */
+.hud-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.hud-floor {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--neon-hi);
+  flex: 1;
+  min-width: 0;
+}
+/* <small> inside the floor name is the level code (STRATA[depth].code). */
+.hud-floor small {
+  font-family: var(--f-data);
+  font-size: 10px;
+  color: var(--dim);
+  margin-right: 5px;
+  letter-spacing: 0.08em;
+}
+.hud-time {
+  font-size: 10px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+/*
+ * .scr is the Exposure meter button (id "scr"; internal name scrutiny). hud.js writes an <i> whose
+ * width is the Exposure percentage (the red fill) and a <span> with the level name over it.
+ */
+.scr {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  min-height: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.scr i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--hot);
+  opacity: 0.55;
+}
+.scr span {
+  position: relative;
+}
+/* ---- Gauges ---- */
+/*
+ * Four equal columns; minmax(0, 1fr) lets them shrink below their content so labels cannot
+ * force the row wider than the screen.
+ */
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.gauge {
+  min-width: 0;
+  text-align: left;
+  display: block;
+}
+.gauge .lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  line-height: 13px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+}
+.gauge .lbl b {
+  color: var(--text);
+  font-weight: 600;
+}
+.gauge .bar {
+  height: 5px;
+  background: var(--panel2);
+  position: relative;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.gauge .bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  transition: width 0.15s;
+}
+/* Bar colours per gauge. hud.js adds .low to CORE below 35% and .hot to HEAT at 100 or more. */
+.g-core .bar i {
+  background: var(--good);
+}
+.g-core.low .bar i {
+  background: var(--bad);
+}
+.g-en .bar i {
+  background: #e8c24c;
+}
+.g-mat .bar i {
+  background: #9fd98b;
+}
+.g-heat .bar i {
+  background: #f0814a;
+}
+.g-heat.hot b {
+  color: var(--bad);
+}
+/* ---- RIG strip ---- */
+/*
+ * One tick per attached part, grouped by slot (.strip-g, label from SLOT_INFO[slot].short),
+ * built in hud.js. Tick height is the part integrity and the colour is set inline. .empty is an
+ * unfilled slot, .off a part switched off. .strip-more has no emitter in the current code.
+ */
+#strip {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  min-height: 15px;
+  padding-top: 1px;
+  overflow: hidden;
+}
+.strip-g {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.strip-g em {
+  flex: none;
+  font-style: normal;
+  font-size: 8px;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  margin-right: 1px;
+}
+.tick {
+  flex: 0 1 7px;
+  min-width: 3px;
+  height: 11px;
+  background: var(--panel2);
+  border-radius: 1px;
+  position: relative;
+  overflow: hidden;
+}
+.tick i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.tick.empty {
+  background: none;
+  border: 1px dashed var(--line);
+}
+.tick.off {
+  opacity: 0.35;
+}
+.strip-more {
+  margin-left: auto;
+  font-size: 9px;
+  color: var(--neon);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}

@@ -1,0 +1,125 @@
+/*
+ * tokens.css: the design tokens (CSS custom properties) used by every other stylesheet.
+ *
+ * The default "neon" palette lives on :root. The other four colour schemes are overrides keyed on
+ * #app[data-skin="..."]. ui/core.js applyCfg() copies CFG.skin into that attribute, and the
+ * choices are listed in ui/sheets/settings.js ("Color scheme"). A skin only redefines the
+ * properties it lists, so anything not listed (for example --hot and --hot-hi) is inherited from
+ * :root. Rules elsewhere should read colours from these tokens rather than hard-coding them.
+ *
+ * Load order: first file in "styles" of src/manifest.json. Keep it first, because every later
+ * file relies on these properties. Comments only in this file: order decides the cascade.
+ */
+
+/* ---- Base palette (neon skin, the default) ---- */
+/*
+ * color-scheme: dark makes native controls (scrollbars, range inputs) use dark UI colours.
+ * --ink     darkest colour: page background, map background, text on bright (neon) fills.
+ * --panel   HUD, deck, sheets and cards. --panel2 is the slightly lighter raised surface
+ *           (chips, rows, gauge troughs, buttons).
+ * --line    borders and dividers.
+ * --text    main text. --dim is secondary/label text.
+ * --neon    main accent: borders, active controls, links. --neon-hi is its bright variant for
+ *           headings and emphasised text.
+ * --hot     alarm accent: the fire button (#seal), Exposure meter fill, primary danger fills.
+ *           --hot-hi is its lighter outline/pressed colour.
+ * --aux     secondary accent: doors on the dial, machines, allies, document labels.
+ * --good/--warn/--bad  status colours: up/green, caution/yellow, down/red (stat changes, log
+ *           categories lg-*, toggles, health gauge).
+ * --shard / --shard-ink  background and text of data-shard documents (.doc in sheets.css).
+ * --f-display  headings, logo and big numbers. --f-data  default UI monospace.
+ * --f-doc  story documents. The fonts are in src/fonts, inlined by build.py.
+ * --dial   side length of the movement dial (#helm). It also sets the deck height. NOTE:
+ *          ui/core.js applyCfg() writes --dial inline on <html> at startup and on every resize.
+ *          An inline style beats these stylesheet rules, so once the script runs the 172px
+ *          default here and the --dial overrides in responsive.css are shadowed; the JS value
+ *          (146/172/196px by the Dial size setting, 128px on narrow phones) is what applies.
+ */
+:root {
+  color-scheme: dark;
+  --ink: #08060f;
+  --panel: #110c1f;
+  --panel2: #1c1533;
+  --line: #3a2d63;
+  --text: #ece8ff;
+  --dim: #9a93bf;
+  --neon: #27e6ff;
+  --neon-hi: #a8f6ff;
+  --hot: #e0126e;
+  --hot-hi: #ff4f9f;
+  --aux: #b98cff;
+  --good: #5dffb0;
+  --warn: #ffd23f;
+  --bad: #ff4560;
+  --shard: #0d1730;
+  --shard-ink: #c9f4ff;
+  --f-display: "Chakra Petch", "Arial Narrow", Impact, sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-doc: "Share Tech Mono", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --dial: 172px;
+}
+/* ---- Skins ---- */
+/* Each block below swaps the palette for one setting value. Order is not significant. */
+/* vapor: pink accent (--neon) with a cyan --aux on a purple ground. */
+#app[data-skin="vapor"] {
+  --ink: #120818;
+  --panel: #1e0d28;
+  --panel2: #2c1439;
+  --line: #5c2c70;
+  --neon: #ff7ad9;
+  --neon-hi: #ffc4ee;
+  --aux: #7df0ff;
+  --text: #fdeaff;
+  --dim: #b793c4;
+  --shard: #241033;
+  --shard-ink: #ffd9f4;
+}
+/* toxic: green accent with a yellow --aux on a near-black green ground. */
+#app[data-skin="toxic"] {
+  --ink: #060d08;
+  --panel: #0c1a11;
+  --panel2: #13281a;
+  --line: #2a5236;
+  --neon: #8bff5a;
+  --neon-hi: #d3ffba;
+  --aux: #f4ff3a;
+  --text: #e8ffe0;
+  --dim: #8db68c;
+  --shard: #0b2014;
+  --shard-ink: #caffb8;
+}
+/* ice: pale blue accent on a blue-grey ground. */
+#app[data-skin="ice"] {
+  --ink: #070c14;
+  --panel: #0f1826;
+  --panel2: #172438;
+  --line: #33465f;
+  --neon: #9fd0ff;
+  --neon-hi: #dcedff;
+  --aux: #7df0ff;
+  --text: #e8f1fb;
+  --dim: #8fa5bf;
+  --shard: #101e33;
+  --shard-ink: #d6e9ff;
+}
+/*
+ * daylight: the only light scheme, meant for reading in sun. It also darkens
+ * --good/--warn/--bad for contrast on light panels, and --shard matches --panel. stage.css
+ * switches off the scanline overlay for this skin.
+ */
+#app[data-skin="daylight"] {
+  --ink: #e8e8f0;
+  --panel: #f7f7fb;
+  --panel2: #e0dfeb;
+  --line: #a9a6c0;
+  --neon: #0a5f8a;
+  --neon-hi: #06283d;
+  --aux: #6a2fb8;
+  --text: #191729;
+  --dim: #54516b;
+  --good: #0b6e47;
+  --warn: #8f5f00;
+  --bad: #b3102c;
+  --shard: #f7f7fb;
+  --shard-ink: #191729;
+}

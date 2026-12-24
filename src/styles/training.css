@@ -1,0 +1,75 @@
+/*
+ * training.css: the in-game training strip and the tutorial highlight.
+ *
+ * ui/play/training.js (the Training module) shows #train, a prompt strip over the map's bottom
+ * edge with a step counter and a SKIP button, and adds the class .tut-hi to the control the step
+ * refers to. While it runs it also puts .training on #app, which lifts the toast stack above the
+ * strip. Landscape positions are in responsive.css.
+ */
+
+/* ---- Training strip ---- */
+/* z-index 3 keeps it above the map; the [hidden] attribute shows and hides it. */
+#train {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 6px 7px 10px;
+  background: var(--panel);
+  border: 1px solid var(--neon);
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  z-index: 3;
+}
+#train .tx {
+  flex: 1;
+  min-width: 0;
+}
+#train .tx small {
+  display: block;
+  color: var(--neon);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+#train button {
+  flex: none;
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 8px;
+  font-size: 10px;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+/* Move toasts up so they do not cover the training strip. */
+#app.training #toast {
+  bottom: 76px;
+}
+/* ---- Highlight ---- */
+/*
+ * .tut-hi makes the control for the current step glow and pulse. Reduced-motion users get a
+ * steady glow instead.
+ */
+@keyframes tutpulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: drop-shadow(0 0 7px var(--neon)) brightness(1.25);
+  }
+}
+.tut-hi {
+  animation: tutpulse 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-hi {
+    animation: none;
+    filter: drop-shadow(0 0 5px var(--neon));
+  }
+}
